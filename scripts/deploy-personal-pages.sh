@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-SITE_URL=https://lyuml.github.io BASE_PATH=/ npm run build
+SITE_URL=https://lyuml.me BASE_PATH=/ npm run build
 touch dist/.nojekyll
 pages_git="$(pwd)/.git/personal-pages.git"
 if [ ! -d "$pages_git" ]; then

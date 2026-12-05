@@ -6,7 +6,7 @@ import '@fontsource/manrope/700.css';
 import '../styles/global.css';
 
 interface Props { title?: string; description?: string; noindex?: boolean; variant?: string; }
-const { variant = '', noindex = false, title = 'Mingliang Lyu — Intelligence in the built world', description = 'Mingliang Lyu explores data science, operations research, building simulation, digital twins, and AI agents. Based between Hong Kong and Beijing.' } = Astro.props;
+const { variant = '', noindex = false, title = 'Mingliang Lyu', description = 'Mingliang Lyu explores data science, operations research, building simulation, digital twins, and AI agents. Based between Hong Kong and Beijing.' } = Astro.props;
 const base = `${import.meta.env.BASE_URL.replace(/\/+$/, '')}/`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---

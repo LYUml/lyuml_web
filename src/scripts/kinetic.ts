@@ -28,33 +28,67 @@ if(stage){
  if(context){
   let width=0,height=0,visible=true,frame=0,last=0,time=0,px=0,py=0,targetX=0,targetY=0,strength=0,targetStrength=0;
   let bounds:DOMRect;
-  const draw=()=>{
-   context.clearRect(0,0,width,height);context.strokeStyle='#f1eedc';context.lineWidth=.8;context.globalAlpha=.86;
-   const lines=width<600?43:89,steps=height<300?66:90;
-   for(let i=0;i<lines;i++){
-    const nx=(i+.5)/lines,x=nx*width;
-    context.beginPath();
-    for(let j=0;j<=steps;j++){
-     const ny=j/steps,y=ny*height;
-     const envelope=Math.pow(Math.sin(ny*Math.PI),2)*Math.sin(nx*Math.PI);
-     const bend=Math.sin(ny*Math.PI*2+nx*5.2+time*.16)*Math.min(width*.085,125)*envelope;
-     const dx=x-px,dy=y-py,r=Math.min(width*.2,220);
-     const pull=Math.exp(-(dx*dx+dy*dy)/(r*r))*strength*(dx>=0?1:-1)*Math.sin(ny*Math.PI)*54;
-     const xx=x+bend+pull;
-     if(j===0)context.moveTo(xx,y);else context.lineTo(xx,y);
-    }
-    context.stroke();
+  const samples = 32;
+  const rows = Array.from({ length: samples + 1 }, (_, index) => {
+   const fraction = index / samples;
+   const phase = fraction * Math.PI;
+   return { fraction, envelope: Math.sin(phase), sin: Math.sin(2 * phase), cos: Math.cos(2 * phase), pull: 0 };
+  });
+  let columns: { x: number; amplitude: number; phase: number }[] = [];
+  function prepareColumns() {
+   const count = width < 600 ? 43 : 89;
+   columns = Array.from({ length: count }, (_, index) => {
+    const fraction = (index + 0.5) / count;
+    return { x: fraction * width, amplitude: Math.sin(fraction * Math.PI) * Math.min(width * 0.085, 125), phase: fraction * 5.2 };
+   });
+  }
+  const draw = () => {
+   if (!width || !height) return;
+   const radius = Math.min(width * 0.2, 220);
+   const interacting = strength > 0.001;
+   for (const row of rows) {
+    const distance = (row.fraction * height - py) / radius;
+    row.pull = interacting ? Math.exp(-distance * distance) * strength * row.envelope * 54 : 0;
    }
-   canvas.dataset.frameTime=time.toFixed(2);
+   context.clearRect(0, 0, width, height);
+   context.strokeStyle = '#f1eedc';
+   context.lineWidth = 0.8;
+   context.globalAlpha = 0.86;
+   context.beginPath();
+   for (const column of columns) {
+    const phase = column.phase + time * 0.16;
+    const sin = Math.sin(phase), cos = Math.cos(phase);
+    const distance = (column.x - px) / radius;
+    const pull = interacting ? Math.exp(-distance * distance) * (distance >= 0 ? 1 : -1) : 0;
+    context.moveTo(column.x, 0);
+    for (let i = 1; i < rows.length; i++) {
+     const row = rows[i];
+     const bend = (row.sin * cos + row.cos * sin) * column.amplitude * row.envelope ** 2;
+     context.lineTo(column.x + bend + pull * row.pull, row.fraction * height);
+    }
+   }
+   context.stroke();
   };
   const active=()=>visible&&!document.hidden&&!motionReduced();
-  const tick=(now:number)=>{frame=0;if(!active())return;if(now-last>=(width<600?60:32)){time+=Math.min((now-last)/1000,.1);last=now;px+=(targetX-px)*.12;py+=(targetY-py)*.12;strength+=(targetStrength-strength)*.08;draw();}frame=requestAnimationFrame(tick);};
+  const tick = (now: number) => {
+   frame = 0;
+   if (!active()) return;
+   const elapsed = Math.min((now - last) / 1000, 0.1);
+   last = now;
+   time += elapsed;
+   const follow = -Math.expm1(-42 * elapsed);
+   px += (targetX - px) * follow;
+   py += (targetY - py) * follow;
+   strength += (targetStrength - strength) * -Math.expm1(-(targetStrength ? 32 : 8) * elapsed);
+   draw();
+   frame = requestAnimationFrame(tick);
+  };
   const sync=()=>{cancelAnimationFrame(frame);frame=0;if(active()){last=performance.now();frame=requestAnimationFrame(tick);canvas.dataset.state='running';}else{canvas.dataset.state='paused';if(width)draw();}};
-  const size=()=>{const box=stage.getBoundingClientRect();bounds=box;width=box.width;height=box.height;const dpr=Math.min(devicePixelRatio,1.5);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);context.setTransform(dpr,0,0,dpr,0,0);draw();stage.classList.add('is-ready');sync();};
+  const size=()=>{const box=stage.getBoundingClientRect();bounds=box;width=box.width;height=box.height;prepareColumns();const dpr=Math.min(devicePixelRatio,1.5);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);context.setTransform(dpr,0,0,dpr,0,0);draw();stage.classList.add('is-ready');sync();};
   new ResizeObserver(size).observe(stage);
   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();},{threshold:0}).observe(stage);
   stage.addEventListener('pointerenter',()=>{bounds=stage.getBoundingClientRect();});
-  stage.addEventListener('pointermove',event=>{if(motionReduced()||!fine.matches)return;targetX=event.clientX-bounds.left;targetY=event.clientY-bounds.top;targetStrength=1;canvas.dataset.pointerActive='true';});
+  stage.addEventListener('pointermove',event=>{if(motionReduced()||!fine.matches)return;targetX=event.clientX-bounds.left;targetY=event.clientY-bounds.top;if (!targetStrength) { px = targetX; py = targetY; } targetStrength=1;canvas.dataset.pointerActive='true';});
   stage.addEventListener('pointerleave',()=>{targetStrength=0;canvas.dataset.pointerActive='false';});
   document.addEventListener('visibilitychange',sync);reduced.addEventListener('change',sync);
   window.addEventListener('pagehide',()=>cancelAnimationFrame(frame),{once:true});
