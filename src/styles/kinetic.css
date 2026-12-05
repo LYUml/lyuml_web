@@ -58,8 +58,8 @@ html[data-kinetic-motion=reduce]{scroll-behavior:auto}.kinetic.is-reduced-motion
 .memberships h3 { font-size: 18px; }
 .memberships dl {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-  gap: 24px 40px;
+  grid-template-columns: 1fr;
+  gap: 24px;
   margin: 20px 0 0;
 }
 .memberships dt { font-weight: 600; text-wrap: balance; }
