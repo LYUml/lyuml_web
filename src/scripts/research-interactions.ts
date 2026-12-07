@@ -6,7 +6,7 @@ const reduced=()=>reduction.matches||new URLSearchParams(location.search).get('m
 const finePointer=matchMedia('(hover: hover) and (pointer: fine)');
 
 // No background interval: each tour owns one cancellable timeout, only while visible.
-function idleTour(root:HTMLElement,step:()=>void,playback:(motion:boolean)=>void,interval=4000){
+function idleTour(root:HTMLElement,step:()=>void,playback:(motion:boolean)=>void,interval=4000,pauseForPointer=true){
  let visible=false,hover=false,until=0,timer:ReturnType<typeof setTimeout>|undefined;
  const refresh=()=>{
   clearTimeout(timer);
@@ -19,10 +19,10 @@ function idleTour(root:HTMLElement,step:()=>void,playback:(motion:boolean)=>void
   if(automatic)timer=setTimeout(()=>{step();refresh();},interval);
   else if(motion&&!hover&&!focused&&until>performance.now())timer=setTimeout(refresh,until-performance.now()+30);
  };
- const manual=()=>{until=performance.now()+9000;refresh();};
+ const manual=()=>{until=pauseForPointer?performance.now()+9000:0;refresh();};
  const observation=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;refresh();},{threshold:.12});observation.observe(root);
- root.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse'&&finePointer.matches){hover=true;refresh();}});
- root.addEventListener('pointerleave',()=>{hover=false;until=0;refresh();});
+ root.addEventListener('pointerenter',event=>{if(pauseForPointer&&event.pointerType==='mouse'&&finePointer.matches){hover=true;refresh();}});
+ root.addEventListener('pointerleave',()=>{if(pauseForPointer){hover=false;until=0;refresh();}});
  root.addEventListener('focusin',()=>queueMicrotask(refresh));
  root.addEventListener('focusout',()=>queueMicrotask(refresh));
  root.addEventListener('click',manual);
@@ -92,29 +92,44 @@ if(sensorDemo){
 
 const airflow=document.querySelector<HTMLElement>('[data-airflow-demo]');
 if(airflow){
- let state:Openings={west:true,doorA:true,doorB:true,east:true},tourIndex=4;
- const paths=Array.from(airflow.querySelectorAll<SVGPathElement>('[data-flow-path]'));
+ let state:Openings={...openingTour[0]},tourIndex=0;
+ const paths=Array.from(airflow.querySelectorAll<SVGGeometryElement>('[data-flow-path]'));
  const animations=paths.map((path,i)=>{
-  path.style.strokeDasharray='7 10';
-  const animation=path.animate([{strokeDashoffset:'0'},{strokeDashoffset:'-170'}],{duration:7000+i%4*450,iterations:Infinity,easing:'linear'});animation.pause();return animation;
+  const strand=i%3;
+  const streak=[12,24,16][strand];
+  const period=104;
+  const phase=strand*31;
+  path.style.strokeDasharray=`${streak} ${period-streak}`;
+  const animation=path.animate([
+   {strokeDashoffset:String(phase)},
+   {strokeDashoffset:String(phase-period)}
+  ],{duration:1550,iterations:Infinity,easing:'linear'});
+  animation.pause();
+  return animation;
  });
  const update=()=>{
   const flow=ventilation(state);
-  airflow.dataset.openings=JSON.stringify(state);airflow.dataset.flow=flow.cross?'cross':flow.zones.some(Boolean)?'partial':'sealed';
+  airflow.querySelectorAll<SVGGElement>('[data-route]').forEach(group=>{
+   const visible=flow.active.has(group.dataset.route!) && (!group.dataset.next || flow.active.has(group.dataset.next));
+   group.style.display=visible?'':'none';
+  });
   airflow.querySelector('[data-flow-label]')!.textContent=flow.label;
   (Object.keys(openingNames) as Opening[]).forEach(key=>{
    const button=airflow.querySelector<HTMLButtonElement>(`[data-opening="${key}"]`)!;
-   button.setAttribute('aria-pressed',String(state[key]));
+   button.setAttribute('aria-pressed',String(!!state[key]));
+   airflow.querySelector(`[data-switch="${key}"]`)?.setAttribute('aria-pressed',String(!!state[key]));
    button.setAttribute('aria-label',`${state[key]?'Close':'Open'} ${openingNames[key]}`);
-   airflow.querySelector(`[data-opening-state="${key}"]`)!.textContent=state[key]?'Open':'Closed';
+   airflow.querySelector(`[data-opening-state="${key}"]`)!.textContent=flow.roles[key] ?? (state[key]?'Open':'Closed');
    const leaf=airflow.querySelector<SVGGElement>(`[data-opening-leaf="${key}"]`)!;
-   leaf.style.transform=`rotate(${state[key]?leaf.dataset.openAngle:0}deg)`;
-   airflow.querySelector<SVGGElement>(`[data-opening-link="${key}"]`)!.style.opacity=state[key]&&!flow.cross?'1':'0';
+   leaf.style.transform=leaf.dataset.slide
+    ? `translateY(${state[key]?leaf.dataset.slide:0}px)`
+    : `rotate(${state[key]?leaf.dataset.openAngle:0}deg)`;
   });
-  airflow.querySelector<SVGGElement>('[data-cross-flow]')!.style.opacity=flow.cross?'1':'0';
-  flow.zones.forEach((connected,i)=>{airflow.querySelector<SVGGElement>(`[data-zone-flow="${i}"]`)!.style.opacity=flow.cross?'0':connected?'1':'.18';});
  };
- const tour=idleTour(airflow,()=>{tourIndex=(tourIndex+1)%openingTour.length;state={...openingTour[tourIndex]};update();},motion=>animations.forEach(animation=>motion?animation.play():animation.pause()),4500);
- airflow.querySelectorAll<HTMLButtonElement>('[data-opening]').forEach(button=>button.addEventListener('click',()=>{const key=button.dataset.opening as Opening;state={...state,[key]:!state[key]};tour.manual();update();}));
+ const tour=idleTour(airflow,()=>{do {
+   tourIndex=(tourIndex+1)%openingTour.length;
+  } while(Object.keys(openingNames).every(key=>!!state[key]===!!openingTour[tourIndex][key]));
+  state={...openingTour[tourIndex]};update();},motion=>animations.forEach(animation=>motion?animation.play():animation.pause()),2200,false);
+ airflow.querySelectorAll<HTMLButtonElement>('[data-opening],[data-switch]').forEach(button=>button.addEventListener('click',()=>{const key=(button.dataset.opening ?? button.dataset.switch) as Opening;state={...state,[key]:!state[key]};update();}));
  update();tour.refresh();
 }

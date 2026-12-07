@@ -1,26 +1,100 @@
 ---
-import {openingNames} from '../lib/airflow';
-const controls=[{id:'west',x:150,y:196,angle:-48,hinge:'150px 156px',leaf:'M150 156V236'}, {id:'doorA',x:390,y:207,angle:-78,hinge:'390px 168px',leaf:'M390 168V246'}, {id:'doorB',x:610,y:207,angle:78,hinge:'610px 168px',leaf:'M610 168V246'}, {id:'east',x:850,y:196,angle:48,hinge:'850px 156px',leaf:'M850 156V236'}];
+import {openingNames,links,windows,segments,openingTour,ventilation,type Opening} from '../lib/airflow';
+// heatModel.json: horizontal coordinates use the source floor plane, with north up.
+// Window paths 41/22 bound the example. Paths 39/38 switch the two routes.
+const X=(x:number)=>Math.round(48+(x-2.75)*53);
+const Y=(y:number)=>Math.round(40+(12-y)*53);
+const pt=(x:number,y:number)=>`${X(x)},${Y(y)}`;
+const rooms=[
+ [10,2.75,10,5.5,12],[9,5.5,10,9.55,12],[4,5.5,6,9.55,10],
+ [8,5.5,4.5,13.6,6],[6,9.55,6,13.6,12],[5,13.6,8.5,15.5,12],[7,13.6,4.5,15.5,8.5]
+];
+type Portal={id?:Opening;windowPath?:number;x:number;y:number;horizontal?:boolean;width:number};
+const initial=openingTour[0];
+const initialFlow=ventilation(initial);
+const portals:Portal[]=[...links,...windows.map(w=>({...w,windowPath:w.path,horizontal:w.face==='North'||w.face==='South'}))];
+
+// Keep each opening as a waypoint. Trim the ends inside rooms so that a
+// quadratic turn can join any active pair, including branches at a junction.
+type Segment=typeof segments[number];
+function strand(segment:Segment,offset:number){
+ const [start,opening,end]=segment.points.map(([x,y])=>[X(x),Y(y)]);
+ const dx=end[0]-start[0],dy=end[1]-start[1];
+ const scale=offset/Math.hypot(dx,dy);
+ const middle=[opening[0]-dy*scale,opening[1]+dx*scale];
+ const toward=(p:number[],q:number[],fraction:number)=>p.map((v,i)=>v+(q[i]-v)*fraction);
+ const trim=(p:number[])=>toward(p,middle,Math.min(.36,21/Math.hypot(middle[0]-p[0],middle[1]-p[1])));
+ const exterior=windows.find(w=>segment.id===w.id||segment.id===w.id+'-reverse');
+ const outlet=!!exterior&&segment.id.endsWith('-reverse');
+ const first=exterior&&!outlet?start:trim(start);
+ const last=outlet?end:trim(end);
+ const before=toward(middle,first,.35),after=toward(middle,last,.35);
+ return {first,last,center:end,outlet,d:`M${first} L${before} Q${middle} ${after} L${last}`};
+}
+const joins=segments.flatMap(from=>segments.filter(to=>
+ from.points[2]===to.points[0] && from.points[0]!==to.points[2]
+).map(to=>({from,to})));
+const offsets=[-6,0,8];
+
 ---
 <div class="airflow-demo" data-airflow-demo>
- <div class="airflow-heading"><span data-flow-label>Cross ventilation</span><span class="demo-mode" data-airflow-mode>Auto tour</span></div>
+ <div class="airflow-heading"><span data-flow-label>{initialFlow.label}</span><span class="demo-mode">Auto tour</span></div>
  <div class="airflow-stage">
-  <svg viewBox="0 0 1000 410" class="interactive-airflow" fill="none" aria-hidden="true">
-   <defs><pattern id="airflow-demo-grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" stroke="currentColor" stroke-opacity=".07"/></pattern></defs>
-   <rect width="1000" height="410" fill="url(#airflow-demo-grid)"/>
-   <g stroke="currentColor" stroke-width="1.6"><path d="M150 156V90H850V156 M150 236V320H850V236 M390 90V168 M390 246V320 M610 90V168 M610 246V320"/><path d="M142 156V82H858V156 M142 236V328H858V236" stroke-opacity=".35"/></g>
-   <g class="airflow-zone-streams" fill="none" stroke="currentColor" stroke-width="1.3" stroke-opacity=".6">
-    {[0,1,2].map((zone)=><g data-zone-flow={zone}>{Array.from({length:4},(_,i)=>{const left=[172,412,632][zone],right=[368,588,828][zone];return <path data-flow-path d={`M${left+16} ${132+i*19}C${right-25} ${99+i*19},${right+5} ${205+i*10},${right-35} ${250+i*9}S${left+5} ${292-i*10},${left+16} ${200+i*5}`} />})}</g>)}
-   </g>
-   <g data-cross-flow stroke="currentColor" stroke-width="1.5">{Array.from({length:6},(_,i)=><path data-flow-path d={`M65 ${150+i*17}C205 ${130+i*18},280 ${155+i*14},390 ${184+i*9}S515 ${226-i*6},610 ${184+i*9}S790 ${142+i*18},935 ${150+i*17}`}/>)}</g>
-   <g stroke="currentColor" stroke-width="1.3">
-    {controls.map(c=><g data-opening-link={c.id}><path data-flow-path d={c.id==='west'?'M80 194H205':c.id==='east'?'M790 194H920':`M${c.x-42} 207H${c.x+42}`}/></g>)}
-   </g>
-   <g stroke="currentColor" stroke-width="3" stroke-linecap="round">{controls.map(c=><g class="opening-leaf" data-opening-leaf={c.id} data-open-angle={c.angle} style={`transform-origin:${c.hinge};transform:rotate(${c.angle}deg)`}><path d={c.leaf}/></g>)}</g>
-   <g fill="currentColor" font-family="Manrope,Arial,sans-serif" font-size="12" text-anchor="middle"><text x="150" y="62">West window</text><text x="390" y="62">Door A</text><text x="610" y="62">Door B</text><text x="850" y="62">East window</text><text x="265" y="361" opacity=".5">Zone 1</text><text x="500" y="361" opacity=".5">Zone 2</text><text x="735" y="361" opacity=".5">Zone 3</text></g>
+  <svg viewBox="0 0 810 480" class="interactive-airflow" fill="none" aria-label="Model floor plan with nine exterior windows, a direct opening from zone 09 to 06 and a bypass through zones 04 and 08." role="img">
+   <defs><marker id="wind-arrow" viewBox="0 0 18 16" refX="15" refY="8" markerUnits="userSpaceOnUse" markerWidth="20" markerHeight="18" orient="auto"><path d="M2 2 Q1 1 3 1.8 L15.5 7 Q17.5 8 15.5 9 L3 14.2 Q1 15 2 13 L5.7 8.8 Q6.3 8 5.7 7.2 Z" fill="currentColor"/></marker></defs>
+   {rooms.map(([id,x1,y1,x2,y2])=><g>
+    <rect x={X(x1)} y={Y(y2)} width={X(x2)-X(x1)} height={Y(y1)-Y(y2)} fill="#111110" stroke="#bab9aa" stroke-width="2.4"/>
+    <text x={X(x1)+10} y={Y(y2)+21} fill="#c0bfb3" font-family="monospace" font-size="16">{String(id).padStart(2,'0')}</text>
+   </g>)}
+   {portals.map(({id,windowPath,x,y,horizontal,width})=>{
+    const size=width*53;
+    const window=windowPath!==undefined;
+    return <g transform={`translate(${pt(x,y)}) rotate(${horizontal?-90:0})`}>
+     <path d={`M0 ${-size/2}v${size}`} stroke="#111110" stroke-width="7"/>
+     {window && <g stroke="currentColor" data-window-path={windowPath}>
+      <path d={`M-6 ${-size/2}h12 M-6 ${size/2}h12`} stroke-width="3"/>
+      <g class="opening-leaf" data-opening-leaf={id} data-open-angle="0" data-slide={size*.44} style={`transform:translateY(${id&&initial[id]?size*.44:0}px)`}>
+       <rect x="-4" y={-size/2} width="4" height={size/2} fill="#111110"/>
+      </g>
+      <rect x="1" y="0" width="4" height={size/2} fill="#111110"/>
+
+     </g>}
+     {id && !window && <g transform={`translate(0 ${-size/2})`}>
+      <path d={`M0 ${size}A${size} ${size} 0 0 0 ${size*.94} ${size*.34}`} stroke="#716f63" stroke-dasharray="2 4"/>
+      <g class="opening-leaf" data-opening-leaf={id} data-open-angle="-70" style="transform:rotate(-70deg)">
+       <path d={`M0 0v${size}`} stroke="currentColor" stroke-width="3"/>
+      </g><circle r="3" fill="currentColor"/>
+     </g>}
+    </g>;
+   })}
+   {windows.map(w=><text x={X(w.x)+(w.face==='West'?4:w.face==='East'?10:0)} y={Y(w.y)+(w.face==='North'?-12:w.face==='South'?21:-12)} text-anchor={w.face==='North'||w.face==='South'?'middle':'start'} fill="currentColor" font-family="monospace" font-size="14">W{w.path}</text>)}
+   {segments.map(segment=><g data-route={segment.id} style={initialFlow.active.has(segment.id)?undefined:'display:none'}>
+    {offsets.map(offset=>{
+     const {d,outlet}=strand(segment,offset);
+     return <g>
+      <path {d} stroke="currentColor" stroke-opacity={offset===0?.48:.21} stroke-width={offset===0?1.55:1} marker-end={offset===0&&outlet?'url(#wind-arrow)':undefined}/>
+      <path {d} data-flow-path stroke="currentColor" stroke-opacity={offset===0?.93:.55} stroke-width={offset===0?2:1.3} stroke-linecap="round"/>
+     </g>;
+    })}
+   </g>)}
+   {joins.map(({from,to})=><g data-route={from.id} data-next={to.id} style={initialFlow.active.has(from.id)&&initialFlow.active.has(to.id)?undefined:'display:none'}>
+    {offsets.map(offset=>{
+     const incoming=strand(from,offset), outgoing=strand(to,offset);
+     const d=`M${incoming.last} Q${incoming.center} ${outgoing.first}`;
+     return <path {d} stroke="currentColor" stroke-opacity={offset===0?.52:.25} stroke-width={offset===0?1.55:1}/>;
+    })}
+   </g>)}
   </svg>
-  {controls.map(c=><button type="button" class="opening-hit" data-opening={c.id} aria-label={`Toggle ${openingNames[c.id as keyof typeof openingNames]}`} aria-pressed="true" style={`left:${c.x/10}%;top:${c.y/410*100}%`}><span class="sr-only">{openingNames[c.id as keyof typeof openingNames]}</span></button>)}
+  {portals.filter(p=>p.id).map(p=><button type="button" class="opening-hit" data-opening={p.id} aria-label={openingNames[p.id!]} aria-pressed={!!initial[p.id!]} style={`left:${X(p.x)/8.1}%;top:${Y(p.y)/4.8}%;width:clamp(24px,5%,48px);height:clamp(24px,10%,48px)`}></button>)}
  </div>
- <div class="opening-states">{controls.map(c=><span><span>{openingNames[c.id as keyof typeof openingNames]}</span><strong data-opening-state={c.id}>Open</strong></span>)}</div>
- <p class="demo-hint">Click a door or window to change the airflow.</p>
+ <div class="opening-states">{(Object.keys(openingNames) as Opening[]).map(id=><button type="button" data-switch={id}><span>{openingNames[id]}</span><strong data-opening-state={id}>{initialFlow.roles[id] ?? (initial[id]?'Open':'Closed')}</strong></button>)}</div>
+ <p class="demo-hint">Toggle a window or door to trace airflow under an illustrative west wind.</p>
 </div>
+<style>
+ .airflow-stage{width:86%;max-width:840px;margin-inline:auto}
+ @media(max-width:650px){.airflow-stage{width:100%}}
+ .opening-states button{background:transparent;border:0;border-top:1px solid #55544c;text-align:left;color:inherit;font:inherit;cursor:pointer;padding:8px 4px}
+ .opening-states button span,.opening-states button strong{display:block}
+ .opening-states button span{color:#b8b7af;font-size:.78rem}
+ .opening-states button strong{font-size:.9rem}
+</style>

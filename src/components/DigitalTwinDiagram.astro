@@ -8,7 +8,7 @@ import {demoSensors,roomProjection} from '../data/demo-sensors';
   <TwinRoom />
   {demoSensors.map((sensor,i)=>{const [x,y]=roomProjection(...sensor.position as [number,number,number]);return <button type="button" class="sensor-hotspot" data-sensor={sensor.id} data-x={x} data-y={y} aria-label={`Inspect ${sensor.label} sensor`} aria-pressed={i===0?'true':'false'} style={`left:${x/440*100}%;top:${y/310*100}%`}><span class="sensor-hotspot-dot"></span><span class="sensor-hotspot-label">{sensor.short}</span></button>})}
   </div><div class="sensor-info" data-sensor-info role="region" aria-label="Sensor details">
-   <div class="sensor-info-top"><span data-sensor-name>Temperature</span><span class="demo-badge">Demo</span></div>
+   <div class="sensor-info-top"><span data-sensor-name>Temperature</span></div>
    <p class="sensor-reading"><strong data-sensor-value>24.1</strong><span data-sensor-unit>°C</span></p>
    <svg class="sensor-spark" viewBox="0 0 180 36" aria-hidden="true"><path data-sensor-trend d="M0 30L180 10" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
    <p data-sensor-detail>Air temperature near the window.</p><p class="sensor-status" data-sensor-status>Within comfort range</p>

@@ -1,25 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {ventilation} from '../src/lib/airflow.ts';
-
-test('a closed internal door isolates a zone from the open window',()=>{
- assert.deepEqual(ventilation({west:true,doorA:false,doorB:true,east:false}).zones,[true,false,false]);
-});
-test('opening the connecting door propagates ventilation to the next zone',()=>{
- assert.deepEqual(ventilation({west:true,doorA:true,doorB:false,east:false}).zones,[true,true,false]);
-});
-test('east-side ventilation propagates in reverse through both open doors',()=>{
- const result=ventilation({west:false,doorA:true,doorB:true,east:true});
- assert.deepEqual(result.zones,[true,true,true]);assert.equal(result.cross,false);
-});
-test('all 16 opening combinations respect sealed boundaries and cross-flow requirements',()=>{
- for(let mask=0;mask<16;mask++){
-  const [west,doorA,doorB,east]=[0,1,2,3].map(bit=>Boolean(mask&(1<<bit)));
-  const result=ventilation({west,doorA,doorB,east});
-  assert.equal(result.cross,mask===15);
-  if(!west&&!east)assert.deepEqual(result.zones,[false,false,false]);
-  if(!doorA)assert.equal(result.zones[0],west);
-  if(!doorB)assert.equal(result.zones[2],east);
-  if(!doorA&&!doorB)assert.equal(result.zones[1],false);
+import {ventilation,windows} from '../src/lib/airflow.ts';
+test('each window can participate in a route and disappears when closed',()=>{
+ for(const w of windows){
+  const partner=w.face==='West'?'east':'west';
+  const state={doorA:true,doorB:true,[partner]:true,[w.id]:true};
+  assert.ok(ventilation(state).roles[w.id]);
+  assert.equal(ventilation({...state,[w.id]:false}).active.size,0);
  }
+});
+test('closing the direct door diverts the path through 04 and 08',()=>{
+ const state={west:true,east:true,doorA:false,doorB:true};
+ const {active}=ventilation(state);
+ for(const link of ['9-4','4-8','8-6']) assert.ok(active.has(link));
+ assert.equal(ventilation({...state,doorB:false}).active.size,0);
 });

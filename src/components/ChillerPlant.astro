@@ -3,7 +3,7 @@
     <p class="work-category">Smart predictive control / PolyU Hotel ICON</p>
     <h3>Cooling, an hour ahead.</h3>
     <p>At Hotel ICON, the chiller plant uses hour-ahead cooling forecasts to recommend which chillers to run and where to set the chilled water supply temperature. I’m developing an AI agent within that system to explain each recommendation to the engineers on shift and record their feedback.</p>
-    <span class="status"><span></span>Currently developing</span>
+    <span class="status"><span></span>Ongoing development</span>
   </div>
   <div class="demo">
     <div class="plant">
@@ -11,20 +11,20 @@
       <svg viewBox="0 0 400 153" role="img" aria-label="Four water-cooled chillers. WCC2 is running and the small unit WCC4 is proposed for staging.">
         <defs>
           <g id="chiller-machine" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round">
-            <path d="m4 53 47 9 24-14-46-8z" fill="#222724"/>
+            <path d="m4 53 47 9 24-14-46-8z" fill="#222222"/>
             <path d="m9 48 7 1v7l-7-1zm40 7 7-3v7l-7 3z" fill="currentColor"/>
             <!-- Shell, front tube sheet and compressor housing in axonometric view. -->
-            <path d="m16 26 36 7c15 3 14 26 0 24l-36-7c-14-3-14-27 0-24z" fill="#272e29"/>
-            <ellipse cx="53" cy="45" rx="10" ry="12" fill="#171c18"/>
+            <path d="m16 26 36 7c15 3 14 26 0 24l-36-7c-14-3-14-27 0-24z" fill="#292929"/>
+            <ellipse cx="53" cy="45" rx="10" ry="12" fill="#171717"/>
             <ellipse cx="53" cy="45" rx="6" ry="8" fill="none"/>
             <path d="m14 28 38 7m-40 8 30 6" fill="none"/>
-            <path d="m22 18 12-7 22 4-12 7z" fill="#494e45"/>
-            <path d="m22 18 22 4v13l-22-4z" fill="#2c352e"/>
-            <path d="m44 22 12-7v13l-12 7z" fill="#1b211c"/>
+            <path d="m22 18 12-7 22 4-12 7z" fill="#484848"/>
+            <path d="m22 18 22 4v13l-22-4z" fill="#303030"/>
+            <path d="m44 22 12-7v13l-12 7z" fill="#1c1c1c"/>
             <path d="m28 20 0 7m5-6v7m5-6v7M14 30v-9l7-4" fill="none"/>
           </g>
         </defs>
-        <path d="M8 15h379M8 99h379" stroke="#575e55" fill="none"/>
+        <path d="M8 15h379M8 99h379" stroke="#585858" fill="none"/>
         {['WCC1','WCC2','WCC3','WCC4'].map((unit,i)=><g transform={`translate(${i*100} 0)`} class:list={['machine',{running:i===1, candidate:i===3}]}>
           <path d="M38 15v22m24 31v31" fill="none" stroke="currentColor"/>
           <use href="#chiller-machine" transform={i===3?'translate(17 34) scale(.83)':'translate(9 24)'}/>
@@ -44,10 +44,10 @@
       <div class="chat">
         <div class="chat-bar"><strong>Plant Agent</strong><span class="scene-title"></span></div>
         <div class="messages" role="region" aria-label="Shift conversation" tabindex="0">
-          <span class="static-title">Capacity check</span>
+          <span class="static-title">Reactive response</span>
           <div class="bubble reply"><b>Engineer</b><p lang="yue">有無需要加機？</p><em>Should we bring another chiller online?</em></div>
           <div class="bubble agent"><b>Plant agent</b><p>Current capacity is enough for now. The next-hour forecast shows cooling demand approaching that limit.</p></div>
-          <span class="static-title">Staging recommendation</span>
+          <span class="static-title">Proactive recommendation</span>
           <div class="bubble agent">
             <b>Plant agent</b>
             <strong class="decision">I recommend starting WCC4 ahead of the forecast peak.</strong>
@@ -73,33 +73,34 @@
   small{color:#b8b7af}
   svg{width:100%;display:block;margin-top:12px}
   svg text{font:12px monospace;fill:#e8e5d7}
-  .machine{color:#858d83}
-  .machine.running{color:#b4e2bb}
-  .machine.candidate{color:#edcc92}
+  .machine{color:#989898}
+  .machine.running{color:#f1eedc}
+  .machine.candidate{color:#c4c4c4}
+  [data-step="0"] .candidate,[data-step="1"] .candidate{color:#989898}
   .machine .unit-state{fill:currentColor;font-size:11px}
   .plant{display:flex;flex-direction:column;justify-content:center}
   .decision{display:block;font-size:1.06rem;line-height:1.36;margin:7px 0 12px}
-  dl{display:grid;grid-template-columns:auto 1fr;gap:7px 11px;margin:0;padding-top:10px;border-top:1px solid #52594f}
-  dt{color:#c4cec0;font-size:.8rem;line-height:1.6}
+  dl{display:grid;grid-template-columns:auto 1fr;gap:7px 11px;margin:0;padding-top:10px;border-top:1px solid #525252}
+  dt{color:#c8c8c8;font-size:.8rem;line-height:1.6}
   dd{margin:0;line-height:1.4}
   .bubble.agent{max-width:96%}
   .dialogue{align-self:center;padding:clamp(12px,2vw,28px)}
-  .chat{overflow:hidden;border:1px solid #454b42;border-radius:16px;background:#181d19;color:#f2f2e6}
-  .chat-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:#262e27;border-bottom:1px solid #424a40}
-  .scene-title,.static-title{font-size:.8rem;color:#c5d2c4}
+  .chat{overflow:hidden;border:1px solid #44433e;border-radius:16px;background:#161616;color:#f1eedc}
+  .chat-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:#242424;border-bottom:1px solid #44433e}
+  .scene-title,.static-title{font-size:.8rem;color:#b8b7af}
   .static-title{align-self:center}
   [data-step] .static-title{display:none}
   .chat-bar strong{font-size:.95rem}
   .messages{height:clamp(290px,40vh,390px);overflow-y:auto;display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding:20px}
   .bubble{flex:none;position:relative;max-width:88%;padding:10px 14px;background:var(--bubble);border-radius:0 13px 13px;font-size:.95rem;line-height:1.45}
   .bubble::before{content:"";position:absolute;top:0;right:100%;border-top:9px solid var(--bubble);border-left:8px solid transparent}
-  .agent{--bubble:#313731}
-  .bubble b{display:block;color:#d3e2ba;font-size:.76rem;margin-bottom:4px}
+  .agent{--bubble:#2e2e2e}
+  .bubble b{display:block;color:#e6e5df;font-size:.76rem;margin-bottom:4px}
   .bubble p{font:inherit;color:inherit;margin:0}
-  .reply{align-self:flex-end;--bubble:#38523f;border-radius:13px 0 13px 13px}
+  .reply{align-self:flex-end;--bubble:#484848;border-radius:13px 0 13px 13px}
   .reply::before{right:auto;left:100%;border-left:0;border-right:8px solid transparent}
-  .reply em{font-size:.8rem;color:#d4e2d5}
-  .messages:focus-visible{outline:2px solid #b4e2bb;outline-offset:-3px}
+  .reply em{font-size:.8rem;color:#dedede}
+  .messages:focus-visible{outline:2px solid #f1eedc;outline-offset:-3px}
   .bubble[hidden]{display:none}
   [data-step="0"] .forecast-line{visibility:hidden}
   [data-step="1"] .forecast-line{animation:forecast-in 1s ease-out both}
@@ -122,7 +123,7 @@
     function show(step: number) {
       card!.dataset.step = String(step);
       const first = step < 2 ? 0 : 2;
-      title.textContent = first === 0 ? 'Capacity check' : 'Staging recommendation';
+      title.textContent = first === 0 ? 'Reactive response' : 'Proactive recommendation';
       const follow = thread.scrollHeight - thread.clientHeight - thread.scrollTop < 24;
       messages.forEach((message, i) => {
         message.hidden = i < first || i > step;
