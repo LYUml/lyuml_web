@@ -26,10 +26,13 @@
       </svg>
     </div>
     <div class="dialogue">
-      <small>Agent</small>
-      <p>Demand is forecast to approach our current capacity within the hour. I recommend bringing the small chiller, CH 04, online before the peak.</p>
-      <div class="reply"><small>Engineer</small><p><span lang="yue">好，就咁做。</span> <em>Let’s do that.</em></p></div>
-      <button type="button">↻ Replay</button>
+      <div class="chat">
+        <div class="chat-bar"><strong>Plant shift chat</strong><button type="button">↻ Replay</button></div>
+        <div class="messages">
+          <div class="bubble agent"><b>Plant agent</b><p>Demand is forecast to approach our current capacity within the hour. I recommend bringing CH 04 online before the peak.</p></div>
+          <div class="bubble reply"><b>Engineer</b><p lang="yue">好，就咁做。</p><em>Let’s do that.</em></div>
+        </div>
+      </div>
     </div>
   </div>
 </article>
@@ -43,10 +46,20 @@
   svg{width:100%;display:block;margin-top:12px}
   svg text{font:12px monospace;fill:#e8e5d7}
   svg text[fill="#191918"]{fill:#191918}
-  .dialogue p{font-size:clamp(1rem,1.6vw,1.35rem);line-height:1.48;margin:6px 0 18px}
-  .reply{border-left:2px solid #88877c;padding-left:12px}
-  .reply em{font-size:.85em;color:#b8b7af}
-  button{background:transparent;color:inherit;border:1px solid #69685f;padding:7px 12px;cursor:pointer}
+  .dialogue{align-self:center;padding:clamp(12px,2vw,28px)}
+  .chat{overflow:hidden;border:1px solid #454b42;border-radius:16px;background:#181d19;color:#f2f2e6}
+  .chat-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:#262e27;border-bottom:1px solid #424a40}
+  .chat-bar strong{font-size:.95rem}
+  .messages{display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding:20px}
+  .bubble{position:relative;max-width:88%;padding:10px 14px;background:var(--bubble);border-radius:0 13px 13px;font-size:.95rem;line-height:1.45}
+  .bubble::before{content:"";position:absolute;top:0;right:100%;border-top:9px solid var(--bubble);border-left:8px solid transparent}
+  .agent{--bubble:#313731}
+  .bubble b{display:block;color:#d3e2ba;font-size:.76rem;margin-bottom:4px}
+  .bubble p{font:inherit;color:inherit;margin:0}
+  .reply{align-self:flex-end;--bubble:#38523f;border-radius:13px 0 13px 13px}
+  .reply::before{right:auto;left:100%;border-left:0;border-right:8px solid transparent}
+  .reply em{font-size:.8rem;color:#d4e2d5}
+  button{background:transparent;color:inherit;border:1px solid #727e70;border-radius:20px;padding:6px 11px;cursor:pointer;text-transform:none;letter-spacing:0}
   [data-stage="forecast"] .reply{visibility:hidden}
   @media(max-width:650px){.demo{grid-template-columns:1fr}.plant{border-right:0;border-bottom:1px solid #44433e}.plant svg{max-height:210px}}
 </style>
