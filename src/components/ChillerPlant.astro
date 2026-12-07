@@ -97,6 +97,10 @@
   .bubble[hidden]{display:none}
   [data-step="0"] .forecast-line{visibility:hidden}
   [data-step="1"] .forecast-line{animation:forecast-in 1s ease-out both}
+  @media(prefers-reduced-motion:no-preference){
+    .arriving{animation:message-in .28s ease-out both}
+    @keyframes message-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  }
   @keyframes forecast-in{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
   @media(max-width:650px){.demo{grid-template-columns:1fr}.plant{border-right:0;border-bottom:1px solid #44433e}.plant svg{max-height:210px}}
 </style>
@@ -106,20 +110,22 @@
     const thread = card.querySelector<HTMLElement>('.messages')!;
     const messages = Array.from(thread.querySelectorAll<HTMLElement>('.bubble'));
     const label = card.querySelector('.approval')!;
-    const waits = [2200, 4000, 5600];
+    const waits = [900, 1700, 2800, 2000];
+    let timer: number;
     function show(step: number) {
       card!.dataset.step = String(step);
       const follow = thread.scrollHeight - thread.clientHeight - thread.scrollTop < 24;
-      messages.forEach((message, i) => { message.hidden = i > step; });
+      messages.forEach((message, i) => {
+        message.hidden = i > step;
+        message.classList.toggle('arriving', i === step);
+      });
       label.textContent = ['Standby', 'Standby', 'Recommended', 'Approved'][step];
       if (follow) thread.scrollTo({top: thread.scrollHeight, behavior: 'smooth'});
-      if (step < waits.length) window.setTimeout(() => show(step + 1), waits[step]);
+      timer = window.setTimeout(() => show((step + 1) % messages.length), waits[step]);
     }
     const observer = new IntersectionObserver(entries => {
-      if (entries.some(entry => entry.isIntersecting)) {
-        observer.disconnect();
-        show(0);
-      }
+      window.clearTimeout(timer);
+      if (entries[entries.length - 1].isIntersecting) show(0);
     });
     observer.observe(thread);
   }
