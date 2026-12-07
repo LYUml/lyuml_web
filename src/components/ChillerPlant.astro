@@ -7,17 +7,31 @@
   <div class="demo">
     <div class="plant">
       <small>Plant schematic · illustrative replay</small>
-      <svg viewBox="0 0 400 235" role="img" aria-label="Four chillers on common headers. Unit two is running. Forecast demand approaches current capacity within one hour.">
-        <g stroke="#89887e" fill="none">
-          <path d="M15 24H384 M15 98H384"/>
-          {[50,150,250,350].map(x=><path d={`M${x} 24v74`}/>)}
-        </g>
-        {['01','02','03','04'].map((unit,i)=><g transform={`translate(${i*100+15} 41)`}>
-          <rect width="70" height="40" rx="4" fill={i===1?'#edead9':'#171716'} stroke="#b8b7af" stroke-dasharray={i===3?'4 3':undefined}/>
-          <text x="35" y="25" text-anchor="middle" fill={i===1?'#191918':'#edead9'}>CH {unit}</text>
+      <svg viewBox="0 0 400 153" role="img" aria-label="Four water-cooled chillers. WCC2 is running and the small unit WCC4 is proposed for staging.">
+        <defs>
+          <g id="chiller-machine" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round">
+            <path d="m4 53 47 9 24-14-46-8z" fill="#222724"/>
+            <path d="m9 48 7 1v7l-7-1zm40 7 7-3v7l-7 3z" fill="currentColor"/>
+            <!-- Shell, front tube sheet and compressor housing in axonometric view. -->
+            <path d="m16 26 36 7c15 3 14 26 0 24l-36-7c-14-3-14-27 0-24z" fill="#272e29"/>
+            <ellipse cx="53" cy="45" rx="10" ry="12" fill="#171c18"/>
+            <ellipse cx="53" cy="45" rx="6" ry="8" fill="none"/>
+            <path d="m14 28 38 7m-40 8 30 6" fill="none"/>
+            <path d="m22 18 12-7 22 4-12 7z" fill="#494e45"/>
+            <path d="m22 18 22 4v13l-22-4z" fill="#2c352e"/>
+            <path d="m44 22 12-7v13l-12 7z" fill="#1b211c"/>
+            <path d="m28 20 0 7m5-6v7m5-6v7M14 30v-9l7-4" fill="none"/>
+          </g>
+        </defs>
+        <path d="M8 15h379M8 99h379" stroke="#575e55" fill="none"/>
+        {['WCC1','WCC2','WCC3','WCC4'].map((unit,i)=><g transform={`translate(${i*100} 0)`} class:list={['machine',{running:i===1, candidate:i===3}]}>
+          <path d="M38 15v22m24 31v31" fill="none" stroke="currentColor"/>
+          <use href="#chiller-machine" transform={i===3?'translate(17 34) scale(.83)':'translate(9 24)'}/>
+          <text x="50" y="119" text-anchor="middle">{unit}</text>
+          <text class:list={['unit-state',{approval:i===3}]} x="50" y="138" text-anchor="middle">{['Standby','Running','Standby','Approved'][i]}</text>
         </g>)}
-        <text x="150" y="117" text-anchor="middle">Running</text>
-        <text class="approval" x="349" y="117" text-anchor="middle">Approved</text>
+      </svg>
+      <svg viewBox="0 140 400 99" role="img" aria-label="Cooling load forecast approaches current capacity within one hour.">
         <path d="M15 163H385 M189 145V211" stroke="#77766e" stroke-dasharray="2 4"/>
         <text x="16" y="156">Current capacity</text>
         <path d="M15 206L52 199 80 201 110 192 138 195 164 188 189 189" fill="none" stroke="#eeebdc" stroke-width="3"/>
@@ -29,7 +43,16 @@
       <div class="chat">
         <div class="chat-bar"><strong>Plant shift chat</strong><button type="button">↻ Replay</button></div>
         <div class="messages">
-          <div class="bubble agent"><b>Plant agent</b><p>Demand is forecast to approach our current capacity within the hour. I recommend bringing CH 04 online before the peak.</p></div>
+          <div class="bubble agent">
+            <b>Plant agent</b>
+            <strong class="decision">Bring WCC4 online before the peak.</strong>
+            <dl>
+              <dt>Running</dt><dd>WCC2</dd>
+              <dt>Proposed</dt><dd>WCC2 + WCC4</dd>
+              <dt>Basis</dt><dd>Demand approaches WCC2’s capacity within the hour.</dd>
+              <dt>Source</dt><dd>1-hour cooling-load forecast</dd>
+            </dl>
+          </div>
           <div class="bubble reply"><b>Engineer</b><p lang="yue">好，就咁做。</p><em>Let’s do that.</em></div>
         </div>
       </div>
@@ -45,7 +68,16 @@
   small{color:#b8b7af}
   svg{width:100%;display:block;margin-top:12px}
   svg text{font:12px monospace;fill:#e8e5d7}
-  svg text[fill="#191918"]{fill:#191918}
+  .machine{color:#858d83}
+  .machine.running{color:#b4e2bb}
+  .machine.candidate{color:#edcc92}
+  .machine .unit-state{fill:currentColor;font-size:11px}
+  .plant{display:flex;flex-direction:column;justify-content:center}
+  .decision{display:block;font-size:1.06rem;line-height:1.36;margin:7px 0 12px}
+  dl{display:grid;grid-template-columns:auto 1fr;gap:7px 11px;margin:0;padding-top:10px;border-top:1px solid #52594f}
+  dt{color:#c4cec0;font-size:.8rem;line-height:1.6}
+  dd{margin:0;line-height:1.4}
+  .bubble.agent{max-width:96%}
   .dialogue{align-self:center;padding:clamp(12px,2vw,28px)}
   .chat{overflow:hidden;border:1px solid #454b42;border-radius:16px;background:#181d19;color:#f2f2e6}
   .chat-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:#262e27;border-bottom:1px solid #424a40}
