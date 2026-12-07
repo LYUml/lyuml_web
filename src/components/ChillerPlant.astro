@@ -1,0 +1,79 @@
+<article id="chiller-plant" class="exploration-card">
+  <div class="work-copy">
+    <p class="work-category">Chiller plant operations / AI agents</p>
+    <h3>Should we bring another chiller online?</h3>
+    <p>I’m exploring how a cooling-load forecast can help a hotel engineering team decide when to bring another chiller online, right inside their shift conversation.</p>
+  </div>
+  <div class="demo">
+    <div class="plant">
+      <small>Plant schematic · illustrative replay</small>
+      <svg viewBox="0 0 400 235" role="img" aria-label="Four chillers on common headers. Unit two is running. Forecast demand approaches current capacity within one hour.">
+        <g stroke="#89887e" fill="none">
+          <path d="M15 24H384 M15 98H384"/>
+          {[50,150,250,350].map(x=><path d={`M${x} 24v74`}/>)}
+        </g>
+        {['01','02','03','04'].map((unit,i)=><g transform={`translate(${i*100+15} 41)`}>
+          <rect width="70" height="40" rx="4" fill={i===1?'#edead9':'#171716'} stroke="#b8b7af" stroke-dasharray={i===3?'4 3':undefined}/>
+          <text x="35" y="25" text-anchor="middle" fill={i===1?'#191918':'#edead9'}>CH {unit}</text>
+        </g>)}
+        <text x="150" y="117" text-anchor="middle">Running</text>
+        <text class="approval" x="349" y="117" text-anchor="middle">Approved</text>
+        <path d="M15 163H385 M189 145V211" stroke="#77766e" stroke-dasharray="2 4"/>
+        <text x="16" y="156">Current capacity</text>
+        <path d="M15 206L52 199 80 201 110 192 138 195 164 188 189 189" fill="none" stroke="#eeebdc" stroke-width="3"/>
+        <path d="M189 189Q235 188 267 178T330 166 385 163" fill="none" stroke="#eeebdc" stroke-width="3" stroke-dasharray="6 5"/>
+        <text x="15" y="230">Measured load</text><text x="189" y="230" text-anchor="middle">Now</text><text x="385" y="230" text-anchor="end">Forecast +1 h</text>
+      </svg>
+    </div>
+    <div class="dialogue">
+      <small>Agent</small>
+      <p>Demand is forecast to approach our current capacity within the hour. I recommend bringing the small chiller, CH 04, online before the peak.</p>
+      <div class="reply"><small>Engineer</small><p><span lang="yue">好，就咁做。</span> <em>Let’s do that.</em></p></div>
+      <button type="button">↻ Replay</button>
+    </div>
+  </div>
+</article>
+<style>
+  article{scroll-margin-top:85px}
+  .demo{display:grid;grid-template-columns:1.15fr 1fr;border-block:1px solid #57564f;background:#10100f;color:#f1eedc}
+  .plant,.dialogue{padding:clamp(16px,3vw,42px);min-width:0}
+  .plant{border-right:1px solid #44433e}
+  small,button{font-weight:600;font-family:inherit;font-size:.76rem;letter-spacing:.08em;text-transform:uppercase}
+  small{color:#b8b7af}
+  svg{width:100%;display:block;margin-top:12px}
+  svg text{font:12px monospace;fill:#e8e5d7}
+  svg text[fill="#191918"]{fill:#191918}
+  .dialogue p{font-size:clamp(1rem,1.6vw,1.35rem);line-height:1.48;margin:6px 0 18px}
+  .reply{border-left:2px solid #88877c;padding-left:12px}
+  .reply em{font-size:.85em;color:#b8b7af}
+  button{background:transparent;color:inherit;border:1px solid #69685f;padding:7px 12px;cursor:pointer}
+  [data-stage="forecast"] .reply{visibility:hidden}
+  @media(max-width:650px){.demo{grid-template-columns:1fr}.plant{border-right:0;border-bottom:1px solid #44433e}.plant svg{max-height:210px}}
+</style>
+<script>
+  const card = document.querySelector<HTMLElement>('#chiller-plant');
+  if (card) {
+    const label = card.querySelector('.approval')!;
+    let timer: number;
+    function replay() {
+      if (!card) return;
+      clearTimeout(timer);
+      card.dataset.stage = 'forecast';
+      label.textContent = 'Recommended';
+      timer = window.setTimeout(() => {
+        card.dataset.stage = 'approved';
+        label.textContent = 'Approved';
+      }, 4800);
+    }
+    card.querySelector('button')?.addEventListener('click', replay);
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const observer = new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting)) {
+          replay();
+          observer.disconnect();
+        }
+      }, {threshold: .3});
+      observer.observe(card.querySelector('.demo')!);
+    }
+  }
+</script>
