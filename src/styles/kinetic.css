@@ -24,7 +24,8 @@ html[data-kinetic-motion=reduce]{scroll-behavior:auto}.kinetic.is-reduced-motion
 @media(max-width:760px){.kinetic .email-link{font-family:Manrope,Arial,sans-serif;font-size:16px;letter-spacing:-.025em;line-height:1.7}}
 
 /* Plain-language introduction: identity and interests belong together. */
-.kinetic .hero-personal{justify-content:flex-start;gap:20px}.kinetic .hero-personal .name-note{font-size:clamp(30px,3.3vw,48px);margin:0;line-height:1.2}.kinetic .personal-description{font-size:16px;line-height:1.8;color:#cfcec6;max-width:570px;margin:0}.kinetic .hero-direction{display:flex;flex-direction:column;justify-content:center}.kinetic .hero-direction h2{margin-bottom:24px}.kinetic .hero-topics{display:flex;flex-wrap:wrap;align-items:center;gap:12px 32px;margin:0;font-size:15px;line-height:1.6}.kinetic .hero-topics span{white-space:nowrap}
+.kinetic .hero-personal{justify-content:flex-start;gap:20px}.kinetic .hero-personal .name-note{font-size:clamp(30px,3.3vw,48px);margin:0;line-height:1.2}.kinetic .personal-description{font-size:16px;line-height:1.8;color:#cfcec6;max-width:570px;margin:0}.kinetic .hero-direction{display:flex;flex-direction:column;justify-content:flex-start;gap:16px}.kinetic .hero-direction h2{margin:0;line-height:1.2;text-wrap:balance}
+.kinetic .hero-direction .hero-description{margin:0;max-width:45ch;font-size:clamp(16px,1.5vw,21px);line-height:1.55;color:var(--text);text-wrap:pretty}.kinetic .hero-topics{display:flex;flex-wrap:wrap;align-items:center;gap:12px 32px;margin:0;font-size:15px;line-height:1.6}.kinetic .hero-topics span{white-space:nowrap}
 @media(max-width:760px){.kinetic .hero-personal{gap:20px}.kinetic .hero-personal .name-note{font-size:32px}.kinetic .personal-description{font-size:15px;line-height:1.85}.kinetic .hero-topics{font-size:14px;gap:8px 20px}}
 .kinetic .hero-bottom{gap:0}.kinetic .hero-topics span{color:inherit;margin:0}.kinetic .hero-direction h2{margin-top:0}
 .kinetic .hero-topics .topics-note{font-size:13px;color:var(--muted);white-space:normal}.kinetic .degree>span{display:block}.kinetic .degree>span:first-child{margin-bottom:4px}.kinetic .music-line{display:block}.kinetic .music-line+.music-line{margin-top:8px}
@@ -93,4 +94,28 @@ html[data-kinetic-motion=reduce]{scroll-behavior:auto}.kinetic.is-reduced-motion
 .kinetic .awards > h3 + .award {
   border-top: 0;
   padding-top: 0;
+}
+
+/* A shared type scale aligns the biography and research introduction. */
+.kinetic .hero-introduction{grid-template-columns:repeat(2,minmax(0,1fr))}
+.kinetic .hero-personal,.kinetic .hero-direction{padding:clamp(24px,2.4vw,36px);gap:12px}
+.kinetic .hero-personal .name-note,.kinetic .hero-direction h2{
+ margin:0 0 4px;font-family:inherit;font-size:clamp(26px,2.2vw,34px);
+ font-weight:600;line-height:1.18;letter-spacing:-.04em;color:var(--text)
+}
+.kinetic .personal-description,.kinetic .hero-direction .hero-description{
+ margin:0;max-width:54ch;font-size:clamp(15px,1.15vw,18px);
+ line-height:1.6;color:#cfcec6;text-wrap:pretty
+}
+.kinetic .personal-heading{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 14px}
+.kinetic .hero-personal .personal-location{margin:0;font-size:13px}
+@media(max-width:760px){
+ .kinetic .hero-introduction{grid-template-columns:minmax(0,1fr)}
+ .kinetic .hero-personal,.kinetic .hero-direction{padding:22px 24px}
+}
+@media(min-width:761px){
+ .kinetic .hero-introduction{row-gap:12px}
+ .kinetic .hero-personal,.kinetic .hero-direction{
+  display:grid;grid-row:span 3;grid-template-rows:subgrid;align-items:start
+ }
 }
