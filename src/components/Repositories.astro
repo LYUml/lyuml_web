@@ -4,6 +4,7 @@ const repositories = [
   { name: 'building-services-agent', href: 'https://github.com/LYUml/building-services-agent', category: 'Building services · AI agents', description: 'Exploring agent workflows for building services engineering, connecting IFC models, spatial analysis, and building services design tools.' },
   { name: 'DIALux-agent', href: 'https://github.com/LYUml/DIALux-agent', category: 'Lighting design · CLI & MCP', description: 'Bringing DIALux evo into agent workflows: create rooms, place luminaires, run lighting calculations, and export reports through a CLI or an MCP client.' },
 ];
+const energyPlus = { name: 'EnergyPlus', href: 'https://github.com/NatLabRockies/EnergyPlus/pull/11974', category: 'Building simulation · Open source contribution', description: 'I’m one of the EnergyPlus community contributors. I helped maintain the FMU import module by fixing a silent data corruption issue in a merged pull request.' };
 ---
 <section id="github" class="section repositories-section">
   <div class="section-heading reveal"><div><p class="eyebrow">On GitHub</p><h2>Code, shared.</h2></div><p class="section-description">Things I’m building.<br/>And things we’re building together.</p></div>
@@ -12,7 +13,8 @@ const repositories = [
     <div class="repository-list">{repositories.map(repo => <article class="repository-row"><div><p class="work-category">{repo.category}</p><h4><a href={repo.href} target="_blank" rel="noopener noreferrer">{repo.name}<span aria-hidden="true"><ArrowUpRight /></span></a></h4></div><p class="repository-description">{repo.description}</p></article>)}</div>
   </div>
   <div class="repository-group repository-community reveal">
-    <h3 class="repository-group-title">Coursework & community</h3>
+    <h3 class="repository-group-title">Community contributions</h3>
+    <article class="repository-row"><div><p class="work-category">{energyPlus.category}</p><h4><a href={energyPlus.href} target="_blank" rel="noopener noreferrer">{energyPlus.name}<span aria-hidden="true"><ArrowUpRight /></span></a></h4></div><p class="repository-description">{energyPlus.description}</p></article>
     <article class="repository-row"><div><p class="work-category">PolyU · Shared course resources</p><h4><a href="https://github.com/caiqizh/PolyU_COMP" target="_blank" rel="noopener noreferrer">PolyU_COMP<span aria-hidden="true"><ArrowUpRight /></span></a></h4></div><div class="repository-description"><p>My friends and I are building an open source community for sharing course resources at PolyU.</p><p>We’re bringing together student projects, code, notes, and course experiences, so we can learn from each other and make it easier for the next person to get started.</p></div></article>
   </div>
 </section>
