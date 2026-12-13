@@ -42,14 +42,13 @@ const chapters = Array.from(
   document.querySelectorAll<HTMLElement>('main > section'),
 );
 let readingLine: IntersectionObserver;
+let atEnd = false;
 function markCurrent() {
   const line = innerHeight * 0.28;
   const chapter = chapters.find((item) => {
     const box = item.getBoundingClientRect();
     return box.top <= line && box.bottom > line;
   });
-  const atEnd =
-    window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
   const id = atEnd ? 'contact' : chapter?.id === 'life' ? 'about' : chapter?.id;
   for (const link of links) {
     if (link.hash === '#' + id) link.setAttribute('aria-current', 'location');
@@ -67,7 +66,12 @@ function watchChapters() {
 }
 watchChapters();
 window.addEventListener('resize', watchChapters);
-new IntersectionObserver(markCurrent, { threshold: 1 }).observe(
-  document.querySelector('footer')!,
-);
+// At maximum scroll the footer can extend a fraction of a CSS pixel past the viewport.
+new IntersectionObserver(
+  ([entry]) => {
+    atEnd = entry.intersectionRatio >= 1;
+    markCurrent();
+  },
+  { threshold: 1, rootMargin: '0px 0px 1px' },
+).observe(document.querySelector('footer')!);
 export {};
