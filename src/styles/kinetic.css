@@ -173,7 +173,7 @@ summary::-webkit-details-marker { display: none }
 }
 .skills-heading p { font-size: 18px; line-height: 1.6; color: var(--muted); margin-top: 24px }
 .skills-grid { display: grid; grid-template-columns: 1fr 1fr; margin-top: 40px; border: 1px solid var(--line) }
-.skill-group { min-width: 0; padding: 36px }
+.skill-group { min-width: 0; padding: 36px; container-type: inline-size }
 .skill-group:nth-child(odd) { border-right: 1px solid var(--line) }
 .skill-group:nth-child(n+3) { border-top: 1px solid var(--line) }
 .skill-group h4 {
@@ -181,8 +181,11 @@ summary::-webkit-details-marker { display: none }
   padding-top: 14px; border-top: 1px solid var(--line); max-width: 340px;
 }
 .skill-group ul { display: flex; flex-direction: column; gap: 8px; list-style: none; padding: 0 }
-.skill-group li { font-size: 21px; line-height: 1.5 }
+.skill-group li { font-size: clamp(1.125rem, 5.8cqi, 1.3125rem); line-height: 1.5; text-wrap: balance }
 .skill-note { font-size: 15px; line-height: 1.8; color: var(--muted); margin-top: 28px; max-width: 510px }
+@media(min-width: 761px) and (max-width: 940px) {
+  .skill-group { padding-inline: 20px }
+}
 .life-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--gutter) }
 .life-card h2 { font-size: clamp(44px,5.5vw,96px) }
 .life-card p { max-width: 48ch; margin-top: 20px; font-size: clamp(16px,1.3vw,22px) }
