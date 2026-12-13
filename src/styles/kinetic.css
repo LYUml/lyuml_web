@@ -72,8 +72,17 @@ main,.footer,.site-header { max-width: 1920px; margin-inline: auto }
 .hero h1 > span { overflow: clip; padding: .04em .06em; margin: -.04em -.06em }
 .hero .wind { position: absolute; inset: -2% 0 0 48%; z-index: -1 }
 .hero-introduction { width: min(44%, 690px); display: grid; gap: clamp(20px, 3.7svh, 40px) }
-.lead { font-size: clamp(22px, 2.14vw, 40px); line-height: 1.24; letter-spacing: -.035em; font-weight: 500; max-width: 33ch }
-.intro-copy p + p { font-size: clamp(14px,1.12vw,18px); color: var(--muted); margin-top: 14px }
+.intro-copy { container-type: inline-size }
+.lead {
+  font-size: clamp(1.25rem, 4.6cqi, 2rem);
+  line-height: 1.48;
+  color: #a6a6a0;
+  text-wrap: balance;
+}
+.lead strong, .lead b { display: inline-block; color: var(--text) }
+.lead strong { font-weight: 700 }
+.lead b { font-weight: 500 }
+.intro-copy p + p { font-size: clamp(14px,1.12vw,18px); color: var(--muted); margin-top: 18px }
 .disciplines span { display: inline-block; text-wrap: balance }
 .try-link { display: inline-flex; align-items: center; justify-self: start; gap: 16px; font-size: 16px; font-weight: 600 }
 .try-link span { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; font-size: 29px; background: var(--text); color: var(--bg); transition: transform .55s var(--curve) }
@@ -252,14 +261,12 @@ summary::-webkit-details-marker { display: none }
   .hero h1 { display: flex; gap: .18em; font-size: 16.4vw; white-space: nowrap }
   .hero .wind { position: relative; inset: auto; align-self: center; width: calc(100% + 2 * var(--gutter)); min-height: min(68vw, 360px); flex: 1 0 auto; max-height: 105vw }
   .hero-introduction { width: 100%; gap: 18px; margin-top: 8px }
-  .lead { font-size: clamp(21px,5.45vw,28px) }
-  .intro-copy p + p { font-size: 14px; line-height: 1.5; margin-top: 10px }
+  .intro-copy p + p { font-size: 14px; line-height: 1.5; margin-top: 16px }
   .try-link span { width: 44px; height: 44px; font-size: 23px }
 }
 @media(min-width:761px) and (max-aspect-ratio:9/10) {
   .hero h1 { font-size: min(16.5vw,200px) }
   .hero-introduction { grid-template-columns: 1fr auto; align-items: center; gap: var(--gutter) }
-  .lead { font-size: clamp(24px, 3vw, 36px) }
 }
 @media(max-width: 420px) {
   .site-header { gap: 10px }
