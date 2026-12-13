@@ -1,14 +1,14 @@
 <article id="chiller-plant" class="exploration-card">
   <div class="work-copy">
-    <p class="work-category">Smart predictive control / PolyU Hotel ICON</p>
+    <p class="work-category">Predictive control / PolyU · Hotel ICON</p>
     <h3>Cooling, an hour ahead.</h3>
     <p>At Hotel ICON, the chiller plant uses hour-ahead cooling forecasts to recommend which chillers to run and where to set the chilled water supply temperature. I’m developing an AI agent within that system to explain each recommendation to the engineers on shift and record their feedback.</p>
-    <span class="status"><span></span>Ongoing development</span>
+    <span class="status">Ongoing development</span>
   </div>
   <div class="demo">
     <div class="plant">
-      <small>Plant schematic · illustrative scenario</small>
-      <svg viewBox="0 0 400 153" role="img" aria-label="Four water-cooled chillers. WCC2 is running and the small unit WCC4 is proposed for staging.">
+      <small>Plant schematic · Illustrative scenario</small>
+      <svg viewBox="0 0 400 106" role="img" aria-label="Four water-cooled chillers with a smaller fourth unit.">
         <defs>
           <g id="chiller-machine" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round">
             <path d="m4 53 47 9 24-14-46-8z" fill="#222222"/>
@@ -25,25 +25,35 @@
           </g>
         </defs>
         <path d="M8 15h379M8 99h379" stroke="#585858" fill="none"/>
-        {['WCC1','WCC2','WCC3','WCC4'].map((unit,i)=><g transform={`translate(${i*100} 0)`} class:list={['machine',{running:i===1, candidate:i===3}]}>
+        {['WCC1','WCC2','WCC3','WCC4'].map((_,i)=><g transform={`translate(${i*100} 0)`} class:list={['machine',{running:i===1, candidate:i===3}]}>
           <path d="M38 15v22m24 31v31" fill="none" stroke="currentColor"/>
           <use href="#chiller-machine" transform={i===3?'translate(17 34) scale(.83)':'translate(9 24)'}/>
-          <text x="50" y="119" text-anchor="middle">{unit}</text>
-          <text class:list={['unit-state',{approval:i===3}]} x="50" y="138" text-anchor="middle">{['Standby','Running','Standby','Approved'][i]}</text>
         </g>)}
       </svg>
-      <svg viewBox="0 140 400 99" role="img" aria-label="Cooling load forecast approaches current capacity within one hour.">
+      <div class="plant-states">
+        {['WCC1','WCC2','WCC3','WCC4'].map((unit,i) => (
+          <div><b>{unit}</b><span class:list={{approval:i===3}}>{['Standby','Running','Standby','Proposed'][i]}</span></div>
+        ))}
+      </div>
+      <svg viewBox="0 158 400 58" role="img" aria-label="Cooling load forecast approaches current capacity within one hour.">
         <path d="M15 163H385 M189 145V211" stroke="#77766e" stroke-dasharray="2 4"/>
-        <text x="16" y="156">Current capacity</text>
+
         <path d="M15 206L52 199 80 201 110 192 138 195 164 188 189 189" fill="none" stroke="#eeebdc" stroke-width="3"/>
         <path class="forecast-line" d="M189 189Q235 188 267 178T330 166 385 163" fill="none" stroke="#eeebdc" stroke-width="3" stroke-dasharray="6 5"/>
-        <text x="15" y="230">Measured load</text><text x="189" y="230" text-anchor="middle">Now</text><text x="385" y="230" text-anchor="end">Forecast +1 h</text>
       </svg>
+      <div class="forecast-labels"><span>Measured load</span><span>Now</span><span>Forecast +1 h</span></div>
+      <p class="capacity">Demand approaches current capacity in the next hour.</p>
     </div>
     <div class="dialogue">
       <div class="chat">
-        <div class="chat-bar"><strong>Plant Agent</strong><span class="scene-title"></span></div>
-        <div class="messages" role="region" aria-label="Shift conversation" tabindex="0">
+        <div class="chat-bar">
+          <strong>Plant Agent</strong>
+          <div class="scenes" hidden>
+            <button type="button" aria-pressed="true">Question</button>
+            <button type="button" aria-pressed="false">Recommendation</button>
+          </div>
+        </div>
+        <div class="messages" role="region" aria-label="Shift conversation">
           <span class="static-title">Reactive response</span>
           <div class="bubble reply"><b>Engineer</b><p lang="yue">有無需要加機？</p><em>Should we bring another chiller online?</em></div>
           <div class="bubble agent"><b>Plant agent</b><p>Current capacity is enough for now. The next-hour forecast shows cooling demand approaching that limit.</p></div>
@@ -65,19 +75,27 @@
   </div>
 </article>
 <style>
-  article{scroll-margin-top:85px}
+
   .demo{display:grid;grid-template-columns:1.15fr 1fr;border-block:1px solid #57564f;background:#10100f;color:#f1eedc}
   .plant,.dialogue{padding:clamp(16px,3vw,42px);min-width:0}
   .plant{border-right:1px solid #44433e}
-  small{font-weight:600;font-family:inherit;font-size:.76rem;letter-spacing:.08em;text-transform:uppercase}
-  small{color:#b8b7af}
+  small{font-size:14px;color:var(--muted)}
   svg{width:100%;display:block;margin-top:12px}
-  svg text{font:12px monospace;fill:#e8e5d7}
+  .plant-states,.forecast-labels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center;font-size:clamp(13px,1.05vw,18px)}
+  .plant-states{margin:8px 0 24px}
+  .plant-states span{display:block;color:var(--muted)}
+  .forecast-labels{grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;line-height:1.4;margin:6px 0 20px}
+  .forecast-labels span:first-child{text-align:left}
+  .forecast-labels span:last-child{text-align:right}
+  .capacity{font-size:14px;color:var(--muted)}
+  .scenes:not([hidden]){display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .scenes button{min-height:44px;font-size:14px;color:var(--muted)}
+  .scenes [aria-pressed=true]{color:var(--text);text-decoration:underline;text-underline-offset:6px}
   .machine{color:#989898}
   .machine.running{color:#f1eedc}
   .machine.candidate{color:#c4c4c4}
-  [data-step="0"] .candidate,[data-step="1"] .candidate{color:#989898}
-  .machine .unit-state{fill:currentColor;font-size:11px}
+  [data-step="0"] .candidate{color:#989898}
+
   .plant{display:flex;flex-direction:column;justify-content:center}
   .decision{display:block;font-size:1.06rem;line-height:1.36;margin:7px 0 12px}
   dl{display:grid;grid-template-columns:auto 1fr;gap:7px 11px;margin:0;padding-top:10px;border-top:1px solid #525252}
@@ -85,13 +103,13 @@
   dd{margin:0;line-height:1.4}
   .bubble.agent{max-width:96%}
   .dialogue{align-self:center;padding:clamp(12px,2vw,28px)}
-  .chat{overflow:hidden;border:1px solid #44433e;border-radius:16px;background:#161616;color:#f1eedc}
-  .chat-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:#242424;border-bottom:1px solid #44433e}
-  .scene-title,.static-title{font-size:.8rem;color:#b8b7af}
+  .chat{overflow:hidden;border:1px solid #44433e;border-radius:0;background:#161616;color:#f1eedc}
+  .chat-bar{display:flex;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;padding:8px 16px;background:#242424;border-bottom:1px solid #44433e}
+  .static-title{font-size:.8rem;color:#b8b7af}
   .static-title{align-self:center}
   [data-step] .static-title{display:none}
   .chat-bar strong{font-size:.95rem}
-  .messages{height:clamp(290px,40vh,390px);overflow-y:auto;display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding:20px}
+  .messages{min-height:320px;display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding:20px}
   .bubble{flex:none;position:relative;max-width:88%;padding:10px 14px;background:var(--bubble);border-radius:0 13px 13px;font-size:.95rem;line-height:1.45}
   .bubble::before{content:"";position:absolute;top:0;right:100%;border-top:9px solid var(--bubble);border-left:8px solid transparent}
   .agent{--bubble:#2e2e2e}
@@ -100,44 +118,37 @@
   .reply{align-self:flex-end;--bubble:#484848;border-radius:13px 0 13px 13px}
   .reply::before{right:auto;left:100%;border-left:0;border-right:8px solid transparent}
   .reply em{font-size:.8rem;color:#dedede}
-  .messages:focus-visible{outline:2px solid #f1eedc;outline-offset:-3px}
+
   .bubble[hidden]{display:none}
-  [data-step="0"] .forecast-line{visibility:hidden}
-  [data-step="1"] .forecast-line{animation:forecast-in 1s ease-out both}
+
+  [data-step] .forecast-line{animation:forecast-in 1s ease-out both}
   @media(prefers-reduced-motion:no-preference){
     .arriving{animation:message-in .28s ease-out both}
     @keyframes message-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
   }
   @keyframes forecast-in{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
-  @media(max-width:650px){.demo{grid-template-columns:1fr}.plant{border-right:0;border-bottom:1px solid #44433e}.plant svg{max-height:210px}}
+  @media(max-width:1080px){.demo{grid-template-columns:1fr 1fr}.plant,.dialogue{padding:16px}.messages{padding:16px}.plant-states{grid-template-columns:1fr 1fr;gap:12px}}
+  @media(max-width:850px){.plant-states{grid-template-columns:repeat(4,1fr);gap:0}.demo{grid-template-columns:1fr}.plant{border-right:0;border-bottom:1px solid #44433e}.plant svg{max-height:210px}}
+  @media(max-width:420px){.plant-states{grid-template-columns:1fr 1fr;gap:10px}.plant,.dialogue{padding:12px}.chat-bar{padding:10px}.scenes button{font-size:13px}.messages{padding:12px}.bubble{max-width:98%;padding:10px}.bubble.agent{max-width:100%}dl{column-gap:6px;font-size:14px}}
 </style>
 <script>
   const card = document.querySelector<HTMLElement>('#chiller-plant');
-  if (card && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const thread = card.querySelector<HTMLElement>('.messages')!;
-    const messages = Array.from(thread.querySelectorAll<HTMLElement>('.bubble'));
+  if (card) {
+    const controls = card.querySelector<HTMLElement>('.scenes')!;
+    const buttons = controls.querySelectorAll('button');
+    const messages = card.querySelectorAll<HTMLElement>('.bubble');
     const label = card.querySelector('.approval')!;
-    const title = card.querySelector('.scene-title')!;
-    const waits = [900, 1700, 2800, 2000];
-    let timer: number;
-    function show(step: number) {
-      card!.dataset.step = String(step);
-      const first = step < 2 ? 0 : 2;
-      title.textContent = first === 0 ? 'Reactive response' : 'Proactive recommendation';
-      const follow = thread.scrollHeight - thread.clientHeight - thread.scrollTop < 24;
+    const show = (scene: number) => {
+      card.dataset.step = String(scene);
+      buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === scene)));
       messages.forEach((message, i) => {
-        message.hidden = i < first || i > step;
-        message.classList.toggle('arriving', i === step);
+        message.hidden = Math.floor(i / 2) !== scene;
+        message.classList.toggle('arriving', !message.hidden);
       });
-      label.textContent = ['Standby', 'Standby', 'Recommended', 'Approved'][step];
-      if (step === first) thread.scrollTop = 0;
-      else if (follow) thread.scrollTo({top: thread.scrollHeight, behavior: 'smooth'});
-      timer = window.setTimeout(() => show((step + 1) % messages.length), waits[step]);
-    }
-    const observer = new IntersectionObserver(entries => {
-      window.clearTimeout(timer);
-      if (entries[entries.length - 1].isIntersecting) show(0);
-    });
-    observer.observe(thread);
+      label.textContent = scene === 0 ? 'Standby' : 'Approved';
+    };
+    buttons.forEach((button, i) => button.addEventListener('click', () => show(i)));
+    controls.hidden = false;
+    show(0);
   }
 </script>

@@ -86,8 +86,8 @@ export function ventilation(state:Openings){
  return {active,roles,label};
 }
 export const openingTour:Openings[]=[
- {west:true,east:true,doorA:true,doorB:true},
  {west:true,east:true,doorA:false,doorB:true},
+ {west:true,east:true,doorA:true,doorB:true},
  {west:true,east:true,w30:true,doorA:false,doorB:true},
  {w40:true,w31:true,doorA:true,doorB:true}
 ];
