@@ -1,15 +1,9 @@
-# Kinetic motion
+# Motion on research-first
 
-Native WAAPI, CSS timelines and one canvas. No scroll hijacking, sound, Three.js dependency or pause button.
+The hero renders 100 instances of one beveled fin with WebGL 2. The fins unfold in sequence. Pointer movement tilts the sculpture, horizontal drag changes its angle, and release adds decaying momentum. Scrolling opens the form along its axis while leaving page scrolling native. The rotation control accepts left and right arrow keys. The adjacent button pauses or resumes rotation. A static SVG projection remains available if WebGL cannot start or loses its context.
 
-- Hero: fitted Anton name rises through a clip; supporting copy arrives in sequence. Curved canvas lines drift and repel a fine pointer.
-- Scroll: clipped word-level display headings, statement word sequence, local award/skill entrances; native CSS reading progress and hero departure when supported.
-- Experience: native details toggle; individual body elements rise/fade without animating container height.
-- Research: floating wireframe floor, sensor pulses, isolated dashed airflow paths.
-- Life: waveform bars and a runner on the track. Contact arrows move on hover.
+The renderer caps its pixel ratio and suspends frame requests when paused, hidden or offscreen. Large headings reveal once. The music and running illustrations use the Web Animations API with visibility observers.
 
-Canvas caps DPR at 1.5, lowers mobile cadence, caches pointer geometry and pauses offscreen, on hidden documents and reduced motion. Illustration loops also pause offscreen/hidden. Most animation uses transform/opacity; small isolated SVG airflow paths animate stroke offset. Body content is visible without JavaScript.
+The airflow and sensor examples start with a stable selection. Play tour cycles example configurations only while visible. A manual selection stops the tour until the visitor resumes it. The chiller conversation has separate question and recommendation controls.
 
-OS prefers-reduced-motion cancels entrances and loops and shows the static line-field fallback. `?motion=reduce` exercises the same reduction path for local review without changing OS settings. No extra visible control, as requested.
-
-Runtime QA verifies running/paused canvas states and actual pointer interaction. Browser screenshots cannot prove frame smoothness on every physical device; physical-device GPU profiling has not been performed.
+The OS reduced motion setting or the local review parameter `?motion=reduce` suppresses automatic animation. Under reduced motion the sculpture starts stationary, and each Next example action advances one step. No audio or tracking is used.
