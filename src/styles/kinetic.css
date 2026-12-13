@@ -79,9 +79,7 @@ main,.footer,.site-header { max-width: 1920px; margin-inline: auto }
   color: #a6a6a0;
   text-wrap: balance;
 }
-.lead strong, .lead b { display: inline-block; color: var(--text) }
-.lead strong { font-weight: 700 }
-.lead b { font-weight: 500 }
+.lead strong { white-space: nowrap; color: var(--text); font-weight: 700 }
 .intro-copy p + p { font-size: clamp(14px,1.12vw,18px); color: var(--muted); margin-top: 18px }
 .disciplines span { display: inline-block; text-wrap: balance }
 .try-link { display: inline-flex; align-items: center; justify-self: start; gap: 16px; font-size: 16px; font-weight: 600 }
