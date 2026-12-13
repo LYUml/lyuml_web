@@ -136,9 +136,12 @@ main,.footer,.site-header { max-width: 1920px; margin-inline: auto }
 }
 summary::-webkit-details-marker { display: none }
 .org-name { font-size: clamp(20px, 1.95vw, 34px); line-height: 1.23; font-weight: 600; letter-spacing: -.035em }
-.org-mark svg { width: 28px; height: 28px }
+.org-mark svg { width: 32px; height: 32px }
 .experience-time, .role { font-size: 14px }
 .experience-time { font-family: ui-monospace, monospace }
+@media(min-width: 761px) {
+  .experience-time { min-width: 21ch; text-align: right }
+}
 .expand-icon { width: 18px; height: 18px; position: relative; justify-self: end }
 .expand-icon::before, .expand-icon::after { content:""; width: 100%; height: 1px; background: currentColor; position: absolute; top: 50%; transition: transform .32s var(--curve) }
 .experience:not([open]) .expand-icon::after { transform: rotate(90deg) }
@@ -150,27 +153,36 @@ summary::-webkit-details-marker { display: none }
 .experience-body ul { padding-left: 1.2em }
 .experience-body li + li { margin-top: 12px }
 .tags { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 20px; font: 14px/1.5 ui-monospace, monospace }
-.background-grid { display: grid; grid-template-columns: 4fr 6fr; border-block: 1px solid var(--line); gap: var(--gutter) }
+.background-grid { display: grid; grid-template-columns: 4fr 6fr; border-top: 1px solid var(--line); gap: var(--gutter) }
 .education, .memberships { padding-block: 32px }
 .education h3 { font-size: clamp(25px, 2.5vw, 44px); letter-spacing: -.04em; margin-bottom: 20px }
 .education-time { display: flex; flex-wrap: wrap; gap: 4px 32px; margin-top: 20px }
 .education-time strong { color: var(--text) }
 .memberships { border-top: 1px solid var(--line) }
-.memberships h3, .skill-group h4 { font-size: 18px; margin-bottom: 20px }
+.memberships h3 { font-size: 18px; margin-bottom: 20px }
 .memberships dl > div+div { margin-top: 16px }
 .award { display: grid; grid-template-columns: auto 1fr; gap: 22px; padding: 20px 0 }
 .award+.award { border-top: 1px solid var(--line) }
 .award > span { font: 14px/1.7 ui-monospace, monospace }
 .award h3 { font-size: clamp(16px,1.3vw,22px); line-height: 1.4 }
-.award p, .memberships dd, .education p, .skill-group li, .life-card p { color: var(--muted) }
-#skills { padding-top: var(--gutter) }
-#tools-title { margin-bottom: 32px; font-size: clamp(28px,3.2vw,52px); letter-spacing: -.04em }
-.skills-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 24px }
-.skill-group { border-top: 1px solid var(--line); padding-top: 20px }
-.skill-group ul { list-style: none; padding: 0 }
-.skill-group li+li { margin-top: 4px }
-.skill-group a { color: var(--text); text-decoration: underline; text-underline-offset: 4px }
-.skill-group .arrow-up-right { width: .8em; transform: rotate(-90deg) }
+.award p, .memberships dd, .education p, .life-card p { color: var(--muted) }
+.skills-section { border-top: 1px solid var(--line); padding-top: 80px; margin-top: 80px; scroll-margin-top: 24px }
+.skills-heading h3 {
+  font: 400 clamp(56px, 7.2vw, 110px)/1.02 var(--display);
+  text-transform: uppercase; letter-spacing: -.015em; max-width: 1000px; text-wrap: initial;
+}
+.skills-heading p { font-size: 18px; line-height: 1.6; color: var(--muted); margin-top: 24px }
+.skills-grid { display: grid; grid-template-columns: 1fr 1fr; margin-top: 40px; border: 1px solid var(--line) }
+.skill-group { min-width: 0; padding: 36px }
+.skill-group:nth-child(odd) { border-right: 1px solid var(--line) }
+.skill-group:nth-child(n+3) { border-top: 1px solid var(--line) }
+.skill-group h4 {
+  font-size: 15px; line-height: 1.5; font-weight: 500; margin-bottom: 24px;
+  padding-top: 14px; border-top: 1px solid var(--line); max-width: 340px;
+}
+.skill-group ul { display: flex; flex-direction: column; gap: 8px; list-style: none; padding: 0 }
+.skill-group li { font-size: 21px; line-height: 1.5 }
+.skill-note { font-size: 15px; line-height: 1.8; color: var(--muted); margin-top: 28px; max-width: 510px }
 .life-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--gutter) }
 .life-card h2 { font-size: clamp(44px,5.5vw,96px) }
 .life-card p { max-width: 48ch; margin-top: 20px; font-size: clamp(16px,1.3vw,22px) }
@@ -188,7 +200,6 @@ summary::-webkit-details-marker { display: none }
 .footer a { padding-block: 10px }
 .footer span { margin-right: auto }
 @media(max-width: 1050px) {
-  .skills-grid { grid-template-columns: repeat(2,1fr) }
   .experience summary { column-gap: 14px; padding-inline: 12px }
   .experience-body { margin-left: 58px }
   .site-header { gap: 14px }
@@ -235,7 +246,7 @@ summary::-webkit-details-marker { display: none }
   .work-copy h3, .airflow-intro h3 { font-size: clamp(38px,10vw,62px) }
   .experience summary { grid-template-columns: auto 1fr 20px; column-gap: 12px; row-gap: 4px; padding: 20px 0 }
   .org-mark { grid-column: 1; grid-row: 1 }
-  .org-mark svg { width: 22px; height: 22px }
+  .org-mark svg { width: 26px; height: 26px }
   .org-name, .role, .experience-time { grid-column: 2 }
   .expand-icon { grid-column: 3; grid-row: 1 }
   .experience-body { margin: 0; padding: 8px 0 28px }
@@ -245,9 +256,15 @@ summary::-webkit-details-marker { display: none }
   .award { gap: 14px }
   .life-card + .life-card { margin-top: 32px; padding-top: 32px }
   .music-art,.sport-art { height: 130px; margin-bottom: 20px }
-  #skills { padding-top: 36px }
-  .skill-group { font-size: 14px }
-  .skill-group h4 { font-size: 16px }
+  .skills-section { padding-top: 48px; margin-top: 48px }
+  .skills-heading h3 { font-size: clamp(45px, 10.8vw, 76px); line-height: 1.06 }
+  .skills-heading p { font-size: 16px; line-height: 1.75 }
+  .skills-grid { grid-template-columns: 1fr; margin-top: 28px; border-inline: 0 }
+  .skill-group { padding: 28px 0 }
+  .skill-group:nth-child(odd) { border-right: 0 }
+  .skill-group + .skill-group { border-top: 1px solid var(--line) }
+  .skill-group h4 { font-size: 14px; margin-bottom: 20px; padding: 0; border: 0 }
+  .skill-note { font-size: 14px; line-height: 1.85; margin-top: 24px }
   .contact-section { grid-template-columns: 1fr; gap: 24px }
   .contact-section h2 { font-size: min(19vw, 120px) }
   .email-link { font-size: clamp(16px,5.2vw,28px); gap: 6px }
@@ -268,10 +285,6 @@ summary::-webkit-details-marker { display: none }
 }
 @media(max-width: 420px) {
   .site-header { gap: 10px }
-  .skills-grid { grid-template-columns: 1fr }
-  .skill-group ul { display: flex; flex-wrap: wrap; gap: 6px 20px }
-  .skill-group li+li { margin: 0 }
-  .skill-group h4 { margin-bottom: 12px }
 }
 @media(prefers-reduced-motion:reduce) {
   :root { scroll-behavior: auto }

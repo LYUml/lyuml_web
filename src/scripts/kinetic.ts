@@ -72,7 +72,7 @@ function once(el: Element, run: () => void) {
   observer.observe(el);
 }
 document
-  .querySelectorAll('.chapter h2,.contact-section h2,.research-index h2')
+  .querySelectorAll('.chapter h2,.contact-section h2,.research-index h2,.skills-heading h3')
   .forEach((title) => {
     const name = Array.from(title.childNodes)
       .map((node) => (node.nodeName === 'BR' ? ' ' : node.textContent))
