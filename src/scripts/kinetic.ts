@@ -198,14 +198,15 @@ function syncLoops() {
 }
 const music = document.querySelector('.music-wave');
 if (music) {
-  music.querySelectorAll('.sound-lines path').forEach((el, i) =>
+  // The fixed peak shares the track's top and bottom edges as the other bars move.
+  music.querySelectorAll('.sound-lines path:not([data-peak])').forEach((el, i) =>
     loop(
       music,
       el,
       [
-        { transform: 'scaleY(.4)', opacity: 0.45 },
+        { transform: 'scaleY(.6)', opacity: 0.55 },
         { transform: 'scaleY(1)', opacity: 1 },
-        { transform: 'scaleY(.4)', opacity: 0.45 },
+        { transform: 'scaleY(.6)', opacity: 0.55 },
       ],
       1000 + (i % 7) * 170,
       i * 33,

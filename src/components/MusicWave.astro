@@ -1,9 +1,15 @@
-<svg class="music-wave" viewBox="0 0 600 320" fill="none" aria-hidden="true">
- <g class="sound-lines" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-  {Array.from({length:49},(_,i)=>{
-   const envelope=Math.sin(Math.PI*(i+1)/50);
-   const height=8+envelope*(24+Math.abs(Math.sin(i*.73)*Math.cos(i*.29))*100);
-   return <path d={`M${36+i*11} ${160-height/2}V${160+height/2}`}/>;
-  })}
- </g>
+---
+const bars = 49;
+const middle = (bars - 1) / 2;
+---
+<svg class="music-wave" viewBox="0 0 312 142" fill="none" aria-hidden="true">
+  <g class="sound-lines" stroke="currentColor" stroke-linecap="round">
+    {Array.from({ length: bars }, (_, i) => {
+      const x = 1 + (310 * i) / (bars - 1);
+      const envelope = Math.sin(Math.PI * (i + 1) / (bars + 1));
+      const pulse = Math.abs(Math.sin(i * .73) * Math.cos(i * .29));
+      const height = i === middle ? 140 : 6 + envelope * (28 + 104 * pulse);
+      return <path data-peak={i === middle ? '' : undefined} d={`M${x} ${71 - height / 2}V${71 + height / 2}`} />;
+    })}
+  </g>
 </svg>

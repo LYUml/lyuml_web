@@ -187,10 +187,11 @@ summary::-webkit-details-marker { display: none }
   .skill-group { padding-inline: 20px }
 }
 .life-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--gutter) }
+.life-card { font-size: clamp(16px,1.3vw,22px) }
 .life-card h2 { font-size: clamp(44px,5.5vw,96px) }
-.life-card p { max-width: 48ch; margin-top: 20px; font-size: clamp(16px,1.3vw,22px) }
-.music-art,.sport-art { height: clamp(152px, 18vw, 310px); margin-bottom: 32px; display: grid; place-items: center }
-.life-card svg { width: 100%; height: 100%; min-height: 0 }
+.life-card p { max-width: 48ch; margin-top: 20px }
+.music-art,.sport-art { width: min(100%, 38ch); margin-bottom: clamp(32px, 3vw, 48px) }
+.life-card svg { width: 100%; height: auto }
 .sound-lines path { transform-box: fill-box; transform-origin: center }
 .runner-dot { transform: translate(115px,31px) }
 .contact-section { display: grid; grid-template-columns: 1fr 1.15fr; gap: var(--gutter); align-items: center; padding-block: clamp(56px, 12svh, 156px) }
@@ -259,7 +260,7 @@ summary::-webkit-details-marker { display: none }
   .award, .life-card + .life-card { border-top: 1px solid var(--line) }
   .award { gap: 14px }
   .life-card + .life-card { margin-top: 32px; padding-top: 32px }
-  .music-art,.sport-art { height: 130px; margin-bottom: 20px }
+  .music-art,.sport-art { margin-bottom: 24px }
   .skills-section { padding-top: 48px; margin-top: 48px }
   .skills-heading h3 { font-size: clamp(45px, 10.8vw, 76px); line-height: 1.06 }
   .skills-heading p { font-size: 16px; line-height: 1.75 }
