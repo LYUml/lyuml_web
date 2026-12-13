@@ -1,95 +1,192 @@
 ---
-import ArrowUpRight from '../components/ArrowUpRight.astro';
 import Layout from '../layouts/Layout.astro';
-import LineField from '../components/LineField.astro';
-import ChillerPlant from '../components/ChillerPlant.astro';
+import ArrowUpRight from '../components/ArrowUpRight.astro';
+import WindSculpture from '../components/WindSculpture.astro';
 import AirflowDemo from '../components/AirflowDemo.astro';
+import ChillerPlant from '../components/ChillerPlant.astro';
 import DigitalTwinDiagram from '../components/DigitalTwinDiagram.astro';
+import Repositories from '../components/Repositories.astro';
+import ExperienceIcon from '../components/ExperienceIcon.astro';
 import MusicWave from '../components/MusicWave.astro';
+import { experience, awards, skills } from '../data/profile';
 import '@fontsource/anton/latin-400.css';
 import '../styles/kinetic.css';
-import ExperienceIcon from '../components/ExperienceIcon.astro';
-import { experience, awards, skills } from '../data/profile';
-import Repositories from '../components/Repositories.astro';
-const base = `${import.meta.env.BASE_URL.replace(/\/+$/, '')}/`;
+
+const base = import.meta.env.BASE_URL.replace(/\/+$/, '') + '/';
+const github = 'https://github.com/LYUml';
+const sections = [
+  ['exploring', 'Research'], ['github', 'Code'], ['experience', 'Experience'],
+  ['about', 'About'], ['contact', 'Let’s talk'],
+];
+const relatedWork = new Map([
+  ['Time series forecasting', '#chiller-plant'],
+  ['MOOSAS', '#tsinghua-simulation'],
+  ['EnergyPlus', '#energyplus'],
+  ['Other OpenBIM software', '#building-services-agent'],
+]);
 ---
 <Layout variant="kinetic">
-<div class="reading-progress" aria-hidden="true"></div>
-<header class="site-header">
- <a class="wordmark github-profile" style={`--github-mark:url(${base}github-mark.svg)`} href="https://github.com/LYUml" target="_blank" rel="noopener noreferrer" aria-label="Mingliang Lyu on GitHub" title="GitHub · LYUml"><span class="github-profile-icon" aria-hidden="true"></span></a>
- <nav aria-label="Main navigation">
-  <button class="menu-toggle" aria-expanded="false" aria-controls="nav-links"><span></span><span></span><span class="sr-only">Toggle navigation</span></button>
-  <div id="nav-links" class="nav-links"><a href="#experience">Experience</a><a href="#exploring">Exploring</a><a href="#github">GitHub</a><a href="#about">About</a><a href="#contact" class="nav-contact">Let’s talk <span aria-hidden="true"><ArrowUpRight /></span></a></div>
- </nav>
-</header>
-<main id="main">
-<section id="home" class="hero section">
- <div class="hero-field"><LineField /></div>
- <div class="hero-name-band"><h1 aria-label="Mingliang Lyu">Mingliang Lyu<span class="name-dot">.</span></h1></div>
- <div class="hero-introduction">
-  <div class="hero-personal"><div class="personal-heading"><p class="name-note">Hi, I’m Eric.</p><p class="personal-location">Hong Kong / Beijing</p></div><p class="personal-description">I’m a third-year undergraduate at The Hong Kong Polytechnic University, majoring in Building Science and Engineering.</p><p class="personal-description">But I mostly work with code, data, and mathematical models.</p></div>
-  <div class="hero-direction"><h2>Research &amp; engineering interests</h2><p class="hero-description">I’m interested in how computational methods can help solve problems in building environment and energy engineering.</p><p class="hero-description">I also like exploring open-source simulation engines.</p></div>
- </div>
- <div class="hero-bottom"><p class="hero-note hero-topics"><span>Building simulation</span><span>Optimization</span><span>AI agents</span><span>Machine learning</span></p><a class="button" href="#experience">Explore my experience <span aria-hidden="true"><ArrowUpRight /></span></a></div>
- <a href="#experience" class="scroll-link">A little further down <span aria-hidden="true">↓</span></a>
-</section>
-<section id="experience" class="section experience-section">
- <div class="section-heading reveal"><div><p class="eyebrow">Where I’ve been</p><h2>Ideas meet<br/>the real world.</h2></div><p class="section-description">Across buildings, simulation, and AI.<br/>A few places where I’ve put curiosity to work.</p></div>
- <div class="experience-list">{experience.map(item=><details class="experience reveal" open={item.open}>
-  <summary><ExperienceIcon kind={item.icon} /><span class="experience-title"><span class="org-name">{item.org}</span><span class="role">{item.role}</span></span><span class="experience-time">{item.time}</span><span class="expand-icon" aria-hidden="true"></span></summary>
-  <div class="experience-body"><span class="work-category">{item.category}</span><h3>{item.title}</h3>{item.supervisor&&<p class="supervisor">Working with {item.supervisor}</p>}{item.story&&<div class="experience-story">{item.story.map(paragraph=><p>{paragraph}</p>)}</div>}{item.points.length>0&&<ul>{item.points.map(point=><li>{point}</li>)}</ul>}{item.tags.length>0&&<div class="tags">{item.tags.map(tag=><span>{tag}</span>)}</div>}</div>
- </details>)}</div>
-</section>
+  <div class="reading-progress" aria-hidden="true"></div>
+  <header class="site-header">
+    <a class="monogram" href="#home" aria-label="Mingliang Lyu home">ml.</a>
+    <a class="github-profile" style={'--github-mark:url(' + base + 'github-mark.svg)'} href={github}
+       target="_blank" rel="noopener noreferrer" aria-label="Mingliang Lyu on GitHub" title="GitHub · LYUml">
+      <span aria-hidden="true"></span>
+    </a>
+    <span class="location">Hong Kong / Beijing</span>
+    <nav aria-label="Main navigation">
+      <button class="menu-toggle" aria-expanded="false" aria-controls="nav-links">
+        <span></span><span></span><span class="sr-only">Toggle navigation</span>
+      </button>
+      <div id="nav-links" class="nav-links">
+        {sections.map(([id, label]) => <a href={'#' + id}>{label}{id === 'contact' && <ArrowUpRight />}</a>)}
+      </div>
+    </nav>
+  </header>
+  <main id="main">
+    <section id="home" class="hero" aria-label="Introduction">
+      <h1 aria-label="Mingliang Lyu"><span><span>Mingliang</span></span> <span><span>Lyu.</span></span></h1>
+      <WindSculpture />
+      <div class="hero-introduction">
+        <div class="intro-copy">
+          <p class="lead">I use code, data and mathematical models to study buildings and energy systems.</p>
+          <p>Hi, I’m Eric, a third-year engineering student at PolyU.</p>
+        </div>
+        <a class="try-link" href="#exploring"><span><ArrowUpRight /></span>Explore my research</a>
+      </div>
+    </section>
 
-<section id="exploring" class="section exploring-section">
- <div class="section-heading reveal"><div><p class="eyebrow">On my desk</p><h2>Still exploring.</h2></div><p class="section-description">A closer look at what I’m working on.<br/>Questions in progress, with room to grow.</p></div>
- <div class="exploration-grid">
-  <ChillerPlant />
-  <article id="tsinghua-simulation" style="scroll-margin-top:85px" class="exploration-card reveal"><div class="work-copy"><p class="work-category">Building simulation / Tsinghua</p><h3>Heat, air, and everything between.</h3><p>Closing one opening can redirect an airflow path through several other rooms. I’m exploring how graph optimization in MOOSAS can vary those connections and their opening properties. Coupled airflow and heat-balance models help evaluate the designs, while a multizone thermal model uses building geometry and hourly weather to estimate room temperatures.</p><span class="status"><span></span>Research in progress</span></div><div class="work-visual airflow-visual"><AirflowDemo /><span class="visual-label">MOOSAS · Graph optimization &amp; coupled simulation</span></div></article>
-  <article class="exploration-card reveal"><div class="work-copy"><p class="work-category">Digital twins / PolyU</p><h3>ZB202, connected.</h3><p>ZB202 is a laboratory in PolyU’s Z Core, and our base for digital twin research. We’re connecting the lab’s spatial model, IoT sensor data, and browser interface to study the relationship between the physical space and its digital representation.</p><span class="status"><span></span>Ongoing development</span></div><div class="work-visual room-visual"><DigitalTwinDiagram /><span class="visual-label">ZB202 · AI-powered digital twin &amp; smart control</span></div></article>
- </div>
-</section>
-<Repositories />
-<section id="about" class="section about-section">
- <div class="section-heading reveal"><div><p class="eyebrow">A bit of background</p><h2>Foundations.<br/>And forward motion.</h2></div><p class="section-description">An engineering education.<br/>An applied mathematics perspective.</p></div>
- <div class="background-grid"><article class="education reveal"><span class="work-category">Education</span><h3>The Hong Kong <br/>Polytechnic University</h3><p class="degree"><span>BEng (Hons)</span> <span>in Building Sciences and Engineering</span></p><p class="muted">Minor in Applied Mathematics</p><div class="education-bottom"><span>2024 — Present</span><span class="top-percent">Top 5%</span></div></article>
- <section class="memberships" aria-labelledby="memberships-title">
-   <h3 id="memberships-title">Professional memberships</h3>
-   <dl>
-     <div>
-       <dt>The Hong Kong Institution of Engineers (HKIE)</dt>
-       <dd>Student Member</dd>
-     </div>
-     <div>
-       <dt>Energy Institute Hong Kong (EIHK)</dt>
-       <dd>Student Member</dd>
-     </div>
-   </dl>
- </section>
- <div class="awards reveal"><h3>Recognition</h3>{awards.map(a=><div class="award"><span class="award-year">{a.year}</span><div><h4>{a.name}</h4><p>{a.detail}</p></div></div>)}</div></div>
- <div id="skills" class="skills-section reveal"><div class="skills-heading"><h3>Tools I think & build with.</h3><p>From data and models to spaces and systems.</p></div><div class="skills-grid">{skills.map(group=><div class="skill-group"><h4>{group.title}</h4><div>{group.items.map(item=><span>{item}</span>)}</div>{group.note&&<p class="skill-note">{group.note}</p>}</div>)}</div></div>
-</section>
-<section class="section life-section" id="life"><div class="section-heading reveal"><div><p class="eyebrow">Away from the desk</p><h2>There’s more<br/>to the story.</h2></div><p class="section-description">Sometimes on stage.<br/>Sometimes out on the court.</p></div><div class="life-grid">
- <article class="life-card music-card reveal"><div class="music-art"><MusicWave /></div><div><span class="work-category">Music</span><h3>Keys. Strings. Live stages.</h3><p><span class="music-line">Piano, with a DipABRSM along the way.</span> <span class="music-line">Bass guitar, a band, and multiple livehouse performances.</span></p><div class="tags"><span>Piano</span><span>Bass</span><span>Live music</span></div></div></article>
- <article class="life-card sport-card reveal"><div class="sport-art" aria-hidden="true"><svg viewBox="0 0 400 190" fill="none"><g stroke="#89baff" stroke-opacity=".6"><rect x="45" y="25" width="310" height="140" rx="70"/><rect x="57" y="37" width="286" height="116" rx="58"/><rect x="69" y="49" width="262" height="92" rx="46"/><rect x="81" y="61" width="238" height="68" rx="34"/><path d="M200 25V165"/></g><path class="runner-route" d="M115 31 H285 A64 64 0 0 1 285 159 H115 A64 64 0 0 1 115 31 Z" stroke="none"/><circle class="runner-dot" cx="0" cy="0" r="5" fill="#c2dcff"/></svg></div><div><span class="work-category">Movement</span><h3>Always in motion.</h3><p>I used to play competitive baseball, but have since stepped away from competition. These days, I enjoy basketball and running.</p><div class="tags"><span>Basketball</span><span>Running</span><span>Baseball</span></div></div></article>
- </div></section>
-<section id="contact" class="section contact-section reveal"><p class="eyebrow">Keep the conversation going</p><h2>Still here?<br/>Say hi<span>.</span></h2><a class="email-link" href="mailto:mingliang.lv@connect.polyu.hk">mingliang.lv@connect.polyu.hk <span aria-hidden="true"><ArrowUpRight /></span></a><a class="github-link" href="https://github.com/LYUml" target="_blank" rel="noopener noreferrer">Find me on GitHub <span aria-hidden="true"><ArrowUpRight /></span></a><a class="github-link" href="https://xhslink.cn/o/A9EAViZNJSD" target="_blank" rel="noopener noreferrer">Find me on Rednote <span aria-hidden="true"><ArrowUpRight /></span></a></section>
-</main>
-<footer class="section footer"><a class="wordmark" href="#home" aria-label="Back to top">ml<span>.</span></a><p>© {new Date().getUTCFullYear()} Mingliang Lyu</p><div><a href={`${base}privacy/`}>Privacy</a><a href="#home">Back to top ↑</a></div></footer>
-<script>
-import '../scripts/kinetic';
-import '../scripts/research-interactions';
-const menu=document.querySelector<HTMLButtonElement>('.menu-toggle');
-const links=document.querySelector<HTMLElement>('#nav-links');
-const background=Array.from(document.querySelectorAll<HTMLElement>('main,footer,.site-header>.wordmark'));
-const closeMenu=()=>{background.forEach(el=>el.inert=false);menu?.setAttribute('aria-expanded','false');links?.classList.remove('is-open');document.body.classList.remove('menu-open');};
-menu?.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')!=='true';menu.setAttribute('aria-expanded',String(open));links?.classList.toggle('is-open',open);document.body.classList.toggle('menu-open',open);background.forEach(el=>el.inert=open);if(open)links?.querySelector<HTMLAnchorElement>('a')?.focus();});
-links?.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));
-document.addEventListener('keydown',e=>{if(e.key==='Tab'&&menu?.getAttribute('aria-expanded')==='true'){const targets=[menu,...Array.from(links?.querySelectorAll<HTMLAnchorElement>('a')??[])];const first=targets[0],last=targets[targets.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}if(e.key==='Escape'&&menu?.getAttribute('aria-expanded')==='true'){closeMenu();menu.focus();}});
-matchMedia('(min-width: 761px)').addEventListener('change',e=>{if(e.matches)closeMenu();});
-const navLinks=Array.from(document.querySelectorAll<HTMLAnchorElement>('.nav-links a'));
-const sections=['home','experience','exploring','github','about','contact'].map(id=>document.getElementById(id)).filter((x):x is HTMLElement=>!!x);
-const navObserver=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){navLinks.forEach(a=>{const active=a.hash===`#${entry.target.id}`;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});document.dispatchEvent(new CustomEvent('navigation-active'));}});},{rootMargin:'-15% 0px -55% 0px'});
-sections.forEach(section=>navObserver.observe(section));
-</script>
+    <section id="exploring" class="section research" aria-labelledby="research-title">
+      <div class="research-index">
+        <h2 id="research-title">Selected research.</h2>
+        <nav aria-label="Research projects">
+          <a href="#chiller-plant"><span>PolyU / Hotel ICON</span>Predictive control <ArrowUpRight /></a>
+          <a href="#tsinghua-simulation"><span>Tsinghua University</span>Building simulation <ArrowUpRight /></a>
+          <a href="#zb202"><span>PolyU / ZB202</span>Digital twins <ArrowUpRight /></a>
+        </nav>
+      </div>
+      <ChillerPlant />
+      <AirflowDemo />
+      <article class="exploration-card" id="zb202">
+        <div class="work-copy">
+          <p class="work-category">Digital twins / PolyU</p>
+          <h3>Inside ZB202.</h3>
+          <p>ZB202 is our lab in PolyU’s Z Core. We’re linking a spatial model of the room with IoT sensors so we can study indoor conditions and explore how to control the building’s systems.</p>
+          <span class="status">Ongoing development</span>
+        </div>
+        <DigitalTwinDiagram />
+      </article>
+    </section>
+    <Repositories />
+    <section id="experience" class="section" aria-labelledby="experience-title">
+      <div class="chapter">
+        <h2 id="experience-title">Ideas meet<br/>the real world.</h2>
+        <p>Research &amp; industry experience</p>
+      </div>
+      <div class="experience-list">
+        {experience.map(item => (
+          <details class="experience" open={item.open}>
+            <summary>
+              <ExperienceIcon kind={item.icon} />
+              <span class="org-name">{item.org}</span>
+              <span class="role">{item.role}</span>
+              <span class="experience-time">{item.time}</span>
+              <span class="expand-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="experience-body">
+              <h3>{item.title}</h3>
+              {item.supervisor && <p class="supervisor">Working with {item.supervisor}</p>}
+              {item.story?.map(paragraph => <p>{paragraph}</p>)}
+              {item.points.length > 0 && <ul>{item.points.map(point => <li>{point}</li>)}</ul>}
+              {item.tags.length > 0 && <div class="tags">{item.tags.map(tag => <span>{tag}</span>)}</div>}
+            </div>
+          </details>
+        ))}
+      </div>
+    </section>
+    <section id="about" class="section" aria-labelledby="about-title">
+      <div class="chapter">
+        <h2 id="about-title">Foundations.</h2>
+        <p>Education &amp; recognition</p>
+      </div>
+      <div class="background-grid">
+        <div>
+          <article class="education">
+            <h3>The Hong Kong Polytechnic University</h3>
+            <p>BEng (Hons) in Building Sciences and Engineering</p>
+            <p>Minor in Applied Mathematics</p>
+            <p class="education-time">2024 — Present <strong>Top 5%</strong></p>
+          </article>
+          <section class="memberships" aria-labelledby="memberships-title">
+            <h3 id="memberships-title">Professional memberships</h3>
+            <dl>
+              <div><dt>The Hong Kong Institution of Engineers (HKIE)</dt><dd>Student Member</dd></div>
+              <div><dt>Energy Institute Hong Kong (EIHK)</dt><dd>Student Member</dd></div>
+            </dl>
+          </section>
+        </div>
+        <section aria-label="Recognition">
+          {awards.map(a => (
+            <div class="award"><span>{a.year}</span><div><h3>{a.name}</h3><p>{a.detail}</p></div></div>
+          ))}
+        </section>
+      </div>
+      <section id="skills" aria-labelledby="tools-title">
+        <h3 id="tools-title">Tools &amp; methods</h3>
+        <div class="skills-grid">
+          {skills.map(group => <div class="skill-group">
+            <h4>{group.title}</h4>
+            <ul>{group.items.map(item => <li>{relatedWork.has(item)
+              ? <a href={relatedWork.get(item)}>{item} <ArrowUpRight /></a> : item}</li>)}</ul>
+          </div>)}
+        </div>
+      </section>
+    </section>
+    <section class="section" id="life" aria-label="Off the clock">
+      <div class="life-grid">
+        <article class="life-card">
+          <div class="music-art"><MusicWave /></div>
+          <h2>On stage</h2>
+          <p>I earned my DipABRSM in piano. I’ve also played bass with a band at several livehouse shows.</p>
+        </article>
+        <article class="life-card">
+          <div class="sport-art" aria-hidden="true">
+            <svg viewBox="0 0 400 190" fill="none">
+              <g stroke="currentColor" stroke-opacity=".65">
+                <rect x="45" y="25" width="310" height="140" rx="70"/>
+                <rect x="57" y="37" width="286" height="116" rx="58"/>
+                <rect x="69" y="49" width="262" height="92" rx="46"/>
+                <rect x="81" y="61" width="238" height="68" rx="34"/>
+                <path d="M200 25V165"/>
+              </g>
+              <path class="runner-route" d="M115 31 H285 A64 64 0 0 1 285 159 H115 A64 64 0 0 1 115 31 Z" stroke="none"/>
+              <circle class="runner-dot" r="5" fill="currentColor"/>
+            </svg>
+          </div>
+          <h2>Off the field</h2>
+          <p>I used to play competitive baseball. These days, I’m more likely to be playing basketball or out for a run.</p>
+        </article>
+      </div>
+    </section>
+    <section id="contact" class="section contact-section" aria-labelledby="contact-title">
+      <h2 id="contact-title">Still here?<br/>Say hi.</h2>
+      <div class="contact-links">
+        <a class="email-link" href="mailto:mingliang.lv@connect.polyu.hk">mingliang.lv@connect.polyu.hk <ArrowUpRight /></a>
+        <div>
+          <a href={github} target="_blank" rel="noopener noreferrer">GitHub <ArrowUpRight /></a>
+          <a href="https://xhslink.cn/o/A9EAViZNJSD" target="_blank" rel="noopener noreferrer">Rednote <ArrowUpRight /></a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="footer">
+    <span>© {new Date().getUTCFullYear()} Mingliang Lyu</span>
+    <a href={base + 'privacy/'}>Privacy</a>
+    <a href="#home">Back to top ↑</a>
+  </footer>
 </Layout>
+<script>
+  import '../scripts/kinetic';
+  import '../scripts/navigation';
+  import '../scripts/research-interactions';
+</script>
