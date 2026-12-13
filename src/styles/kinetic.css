@@ -261,6 +261,7 @@ summary::-webkit-details-marker { display: none }
   .lead { font-size: clamp(24px, 3vw, 36px) }
 }
 @media(max-width: 420px) {
+  .site-header { gap: 10px }
   .skills-grid { grid-template-columns: 1fr }
   .skill-group ul { display: flex; flex-wrap: wrap; gap: 6px 20px }
   .skill-group li+li { margin: 0 }
